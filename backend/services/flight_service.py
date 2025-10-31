@@ -7,6 +7,7 @@ import os
 from datetime import datetime, timedelta
 from google import genai
 from config.settings import settings
+from .url_utils import build_google_flights_search
 
 
 class FlightService:
@@ -27,7 +28,7 @@ class FlightService:
             'Copa Airlines', 'Avianca', 'Iberia', 'Air France', 'Lufthansa', 'Flybondi'
         ]
 
-    def buscar_vuelos(self, origen, destino, fecha_ida, fecha_vuelta, num_personas):
+    def buscar_vuelos(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, currency="USD"):
         """
         Search for flights between origin and destination.
 
@@ -37,73 +38,66 @@ class FlightService:
             fecha_ida (str): Departure date (format: YYYY-MM-DD)
             fecha_vuelta (str): Return date (format: YYYY-MM-DD)
             num_personas (int): Number of passengers
+            currency (str): Currency code (USD or ARS)
 
         Returns:
             dict: Flight information with outbound and return flights
         """
         # Use AI to generate realistic flight data
         if self.client:
-            return self._buscar_vuelos_con_ia(origen, destino, fecha_ida, fecha_vuelta, num_personas)
+            return self._buscar_vuelos_con_ia(origen, destino, fecha_ida, fecha_vuelta, num_personas, currency)
         else:
-            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta)
+            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency)
 
-    def _buscar_vuelos_con_ia(self, origen, destino, fecha_ida, fecha_vuelta, num_personas):
+    def _buscar_vuelos_con_ia(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, currency="USD"):
         """Use Gemini AI to generate realistic flight options."""
         prompt = f"""
-Busca los MEJORES vuelos (más baratos, más cortos, menos escalas) para la siguiente ruta:
+Find the BEST flights (cheapest, shortest, fewer stops) for this route.
 
-BÚSQUEDA:
-- Origen: {origen}
-- Destino: {destino}
-- Fecha de ida: {fecha_ida}
-- Fecha de vuelta: {fecha_vuelta}
-- Número de pasajeros: {num_personas}
+SEARCH:
+- Origin: {origen}
+- Destination: {destino}
+- Outbound date: {fecha_ida}
+- Return date: {fecha_vuelta}
+- Passengers: {num_personas}
+- Currency: {currency}
 
-OBJETIVO: Encontrar los vuelos MÁS ECONÓMICOS y RÁPIDOS posibles.
+GOAL: Provide the cheapest and shortest real flight options.
 
-Genera 3 opciones de vuelos de ida y 3 opciones de vuelos de vuelta en formato JSON:
+Return JSON in Spanish with 3 options for outbound and 3 for return. Use the requested currency in the "precio" field and include a "moneda" field per option. Respond ONLY with valid JSON. Do NOT include booking URLs inside the JSON (solo datos del vuelo).
 
 {{
     "vuelos_ida": [
         {{
-            "aerolinea": "Nombre de aerolínea real",
+            "aerolinea": "Nombre real",
             "numero_vuelo": "XX1234",
             "hora_salida": "HH:MM",
             "hora_llegada": "HH:MM",
             "duracion": "Xh XXmin",
-            "escalas": 0 o 1 o 2,
-            "precio": precio_realista_en_USD,
+            "escalas": 0,
+            "precio": 0,
+            "moneda": "{currency}",
             "clase": "Economy"
         }}
     ],
     "vuelos_vuelta": [
         {{
-            "aerolinea": "Nombre de aerolínea real",
+            "aerolinea": "Nombre real",
             "numero_vuelo": "XX1234",
             "hora_salida": "HH:MM",
             "hora_llegada": "HH:MM",
             "duracion": "Xh XXmin",
-            "escalas": 0 o 1 o 2,
-            "precio": precio_realista_en_USD,
+            "escalas": 0,
+            "precio": 0,
+            "moneda": "{currency}",
             "clase": "Economy"
         }}
     ]
 }}
 
-CRITERIOS DE OPTIMIZACIÓN (en orden de prioridad):
-1. PRECIO: Busca los vuelos más baratos disponibles
-2. ESCALAS: Prefiere vuelos directos (0 escalas) o con menos escalas
-3. DURACIÓN: Prefiere vuelos más cortos en tiempo total
-4. AEROLÍNEAS: Usa aerolíneas reales y confiables que operan esta ruta
-
-IMPORTANTE:
-- ORDENA las opciones de MÁS BARATO a más caro
-- La PRIMERA opción debe ser el vuelo MÁS ECONÓMICO
-- Si hay vuelos de precio similar, prioriza el que tenga menos escalas
-- Los precios deben ser realistas para la ruta
-- Responde SOLO con el JSON, sin texto adicional
+OPTIMIZATION ORDER:
+1) Price 2) Stops 3) Duration. Use real airlines and realistic prices consistent with the current market for this route and dates. Avoid outliers; when unsure, choose a realistic mid-range value. Sort from cheapest to most expensive. Output field names and values in Spanish.
 """
-
         try:
             response = self.client.models.generate_content(
                 model=self.model_name,
@@ -115,6 +109,11 @@ IMPORTANTE:
             vuelo_ida = resultado['vuelos_ida'][0]
             vuelo_vuelta = resultado['vuelos_vuelta'][0]
 
+            # Añadir URL de reserva de Google Flights (válida o fallback a búsqueda)
+            url_reserva = build_google_flights_search(origen, destino, fecha_ida, fecha_vuelta, currency, num_personas)
+            vuelo_ida.setdefault('url_reserva', url_reserva)
+            vuelo_vuelta.setdefault('url_reserva', url_reserva)
+
             return {
                 'ida': vuelo_ida,
                 'vuelta': vuelo_vuelta,
@@ -124,7 +123,7 @@ IMPORTANTE:
 
         except Exception as e:
             print(f"Error using AI for flights, falling back to simulation: {e}")
-            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta)
+            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency)
 
     def _procesar_respuesta_vuelos(self, respuesta_texto):
         """Process AI response and extract flight JSON."""
@@ -141,10 +140,11 @@ IMPORTANTE:
         except json.JSONDecodeError as e:
             raise Exception(f"Error parsing flight response: {str(e)}")
 
-    def _generar_vuelos_simulados(self, origen, destino, fecha_ida, fecha_vuelta):
+    def _generar_vuelos_simulados(self, origen, destino, fecha_ida, fecha_vuelta, currency="USD"):
         """Generate simulated flight data as fallback."""
         # Calculate realistic base price based on distance estimation
         base_precio = random.randint(200, 800)
+        factor = 1.0 if currency == 'USD' else settings.USD_ARS_RATE
 
         vuelo_ida = {
             'aerolinea': random.choice(self.aerolineas),
@@ -153,7 +153,8 @@ IMPORTANTE:
             'hora_llegada': f"{random.randint(6, 22):02d}:{random.choice(['00', '15', '30', '45'])}",
             'duracion': f"{random.randint(2, 12)}h {random.randint(0, 59)}min",
             'escalas': random.randint(0, 1),
-            'precio': base_precio,
+            'precio': int(base_precio * factor),
+            'moneda': currency,
             'clase': 'Economy'
         }
 
@@ -164,9 +165,14 @@ IMPORTANTE:
             'hora_llegada': f"{random.randint(6, 22):02d}:{random.choice(['00', '15', '30', '45'])}",
             'duracion': f"{random.randint(2, 12)}h {random.randint(0, 59)}min",
             'escalas': random.randint(0, 1),
-            'precio': base_precio + random.randint(-50, 100),
+            'precio': int((base_precio + random.randint(-50, 100)) * factor),
+            'moneda': currency,
             'clase': 'Economy'
         }
+
+        url_reserva = build_google_flights_search(origen, destino, fecha_ida, fecha_vuelta, currency, 1)
+        vuelo_ida['url_reserva'] = url_reserva
+        vuelo_vuelta['url_reserva'] = url_reserva
 
         return {
             'ida': vuelo_ida,

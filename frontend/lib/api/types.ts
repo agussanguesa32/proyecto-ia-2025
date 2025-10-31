@@ -2,12 +2,16 @@
  * Type definitions for the Travel Planner API
  */
 
+export type BudgetLevel = "economico" | "intermedio" | "costoso";
+
 export interface ItineraryRequest {
   origen: string;
   destino: string;
   fecha_ida: string;
   fecha_vuelta: string;
   num_personas: number;
+  budget_level: BudgetLevel;
+  currency: 'USD' | 'ARS';
 }
 
 export interface VueloInfo {
@@ -19,6 +23,7 @@ export interface VueloInfo {
   escalas: number;
   precio: number;
   clase: string;
+  url_reserva?: string;
 }
 
 export interface VuelosData {
@@ -27,12 +32,29 @@ export interface VuelosData {
   precio_total: number;
 }
 
+export interface AlojamientoInfo {
+  nombre: string;
+  tipo: string;
+  estrellas?: number;
+  ubicacion: string;
+  precio_por_noche: number;
+  noches: number;
+  precio_total: number;
+  descripcion: string;
+  servicios: string[];
+  url_reserva?: string;
+  url_maps?: string;
+}
+
 export interface ActividadInfo {
   hora: string;
   actividad: string;
   descripcion: string;
   precio_estimado: number;
   duracion: string;
+  url_info?: string;
+  url_maps?: string;
+  url_reserva?: string;
 }
 
 export interface ComidaInfo {
@@ -40,6 +62,8 @@ export interface ComidaInfo {
   restaurante: string;
   precio_estimado: number;
   descripcion: string;
+  url_maps?: string;
+  url_reserva?: string;
 }
 
 export interface DiaItinerario {
@@ -78,6 +102,7 @@ export interface PresupuestoDetallado {
 
 export interface ItinerarioData {
   resumen: Resumen;
+  alojamiento: AlojamientoInfo;
   itinerario_diario: DiaItinerario[];
   recomendaciones: Recomendaciones;
   presupuesto_detallado: PresupuestoDetallado;
@@ -92,7 +117,20 @@ export interface ItineraryResponse {
     fecha_ida: string;
     fecha_vuelta: string;
     num_personas: number;
+    budget_level: BudgetLevel;
+    currency: 'USD' | 'ARS';
   };
   vuelos?: VuelosData;
   itinerario?: ItinerarioData;
+}
+
+export interface JobStartResponse {
+  job_id: string;
+}
+
+export interface JobProgressResponse {
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  progress: number; // 0-100
+  step: string;
+  error?: string | null;
 }

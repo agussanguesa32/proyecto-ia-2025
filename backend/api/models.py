@@ -2,7 +2,7 @@
 API request and response models.
 """
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Literal
 from datetime import date
 
 
@@ -13,6 +13,11 @@ class ItineraryRequest(BaseModel):
     fecha_ida: str = Field(..., description="Departure date (YYYY-MM-DD)", example="2025-12-01")
     fecha_vuelta: str = Field(..., description="Return date (YYYY-MM-DD)", example="2025-12-10")
     num_personas: int = Field(..., ge=1, description="Number of travelers", example=2)
+    budget_level: Literal["economico", "intermedio", "costoso"] = Field(
+        default="intermedio",
+        description="Budget level for the trip"
+    )
+    currency: Literal["USD", "ARS"] = Field(default="USD", description="Currency for prices")
 
 
 class VueloInfo(BaseModel):
@@ -25,6 +30,7 @@ class VueloInfo(BaseModel):
     escalas: int
     precio: float
     clase: str
+    url_reserva: Optional[str] = None
 
 
 class VuelosData(BaseModel):
@@ -34,6 +40,21 @@ class VuelosData(BaseModel):
     precio_total: float
 
 
+class AlojamientoInfo(BaseModel):
+    """Accommodation information model."""
+    nombre: str
+    tipo: str
+    estrellas: Optional[int] = None
+    ubicacion: str
+    precio_por_noche: float
+    noches: int
+    precio_total: float
+    descripcion: str
+    servicios: List[str]
+    url_reserva: Optional[str] = None
+    url_maps: Optional[str] = None
+
+
 class ActividadInfo(BaseModel):
     """Activity information model."""
     hora: str
@@ -41,6 +62,9 @@ class ActividadInfo(BaseModel):
     descripcion: str
     precio_estimado: float
     duracion: str
+    url_info: Optional[str] = None
+    url_maps: Optional[str] = None
+    url_reserva: Optional[str] = None
 
 
 class ComidaInfo(BaseModel):
@@ -49,6 +73,8 @@ class ComidaInfo(BaseModel):
     restaurante: str
     precio_estimado: float
     descripcion: str
+    url_maps: Optional[str] = None
+    url_reserva: Optional[str] = None
 
 
 class DiaItinerario(BaseModel):
@@ -92,6 +118,7 @@ class PresupuestoDetallado(BaseModel):
 class ItinerarioData(BaseModel):
     """Complete itinerary data model."""
     resumen: Resumen
+    alojamiento: AlojamientoInfo
     itinerario_diario: List[DiaItinerario]
     recomendaciones: Recomendaciones
     presupuesto_detallado: PresupuestoDetallado

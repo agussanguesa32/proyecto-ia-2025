@@ -10,6 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   Plane,
+  Hotel,
   Calendar,
   Clock,
   DollarSign,
@@ -21,13 +22,34 @@ import {
   Languages,
   Lightbulb,
   Smartphone,
-  ArrowRight,
+  ExternalLink,
+  Map,
+  Star,
+  Wifi,
+  Coffee,
 } from "lucide-react";
 import type { ItineraryResponse } from "@/lib/api/types";
 
 interface ResultsProps {
   data: ItineraryResponse;
   onNewSearch: () => void;
+}
+
+// Helper component for external links
+function ExternalLinkButton({ href, children, icon = true }: { href?: string | null; children: React.ReactNode; icon?: boolean }) {
+  if (!href) return null;
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 rounded-md transition-colors border border-primary/20 hover:border-primary/40"
+    >
+      {children}
+      {icon && <ExternalLink className="h-3.5 w-3.5" />}
+    </a>
+  );
 }
 
 export function Results({ data, onNewSearch }: ResultsProps) {
@@ -37,22 +59,54 @@ export function Results({ data, onNewSearch }: ResultsProps) {
     return null;
   }
 
+  const { resumen, alojamiento, itinerario_diario, recomendaciones, presupuesto_detallado } = itinerario;
+  const currency = data.data?.currency === 'ARS' ? 'ARS' : 'USD';
+  const symbol = currency === 'ARS' ? 'ARS$' : 'US$';
+  const fmt = (n: number) => `${symbol} ${n.toLocaleString()}`;
+
+  const getSourceNameFromUrl = (url?: string | null): string => {
+    if (!url) return "—";
+    try {
+      const u = new URL(url);
+      const host = u.hostname;
+      if (host.includes("google.com")) {
+        if (u.pathname.includes("/travel/flights")) return "Google Flights";
+        if (u.pathname.includes("/travel/hotels")) return "Google Hotels";
+        return "Google";
+      }
+      if (host.includes("booking.com")) return "Booking";
+      if (host.includes("turismocity")) return "Turismocity";
+    } catch {}
+    return "—";
+  };
+
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* Header with New Search Button */}
-      <div className="flex items-center justify-between">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl border-2 border-primary/20">
         <div>
-          <h2 className="text-3xl font-bold">Tu Itinerario Está Listo</h2>
-          <p className="text-muted-foreground mt-1">
-            Revisa todos los detalles de tu viaje
+          <h2 className="text-3xl font-bold">🎉 Tu Itinerario Está Listo</h2>
+          <p className="text-muted-foreground mt-2 text-lg">
+            {resumen.duracion_dias} días en {resumen.destino}
+          </p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Fechas: {data.data?.fecha_ida} → {data.data?.fecha_vuelta}
           </p>
         </div>
-        <button
-          onClick={onNewSearch}
-          className="px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10 rounded-md transition-colors"
-        >
-          Nueva búsqueda
-        </button>
+        <div className="flex flex-col items-start md:items-end gap-2">
+          <div className="text-3xl font-bold text-primary">
+            {fmt(presupuesto_detallado.total_general)}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {fmt(presupuesto_detallado.total_por_persona)} por persona
+          </p>
+          <button
+            onClick={onNewSearch}
+            className="mt-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"
+          >
+            Nueva búsqueda
+          </button>
+        </div>
       </div>
 
       {/* Flights Section */}
@@ -61,169 +115,197 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           <Plane className="h-6 w-6 text-primary" />
           Vuelos
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Outbound Flight */}
-          <Card className="border-2">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Plane className="h-5 w-5 text-primary" />
-                Vuelo de Ida
+          <Card className="border-2 hover:border-primary/40 transition-colors">
+            <CardHeader className="bg-gradient-to-r from-blue-500/10 to-transparent">
+              <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <Plane className="h-5 w-5 text-primary" />
+                  Vuelo de Ida
+                </span>
+                <Badge variant="secondary">{vuelos.ida.numero_vuelo}</Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-lg">{vuelos.ida.aerolinea}</span>
-                  <Badge variant="secondary">{vuelos.ida.numero_vuelo}</Badge>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
+            <CardContent className="space-y-4 pt-6">
+              <div className="space-y-3">
+                <div className="text-xl font-semibold">{vuelos.ida.aerolinea}</div>
+                <div className="text-sm text-muted-foreground">Fecha: {data.data?.fecha_ida}</div>
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-muted-foreground">Salida</p>
-                    <p className="font-semibold text-lg">{vuelos.ida.hora_salida}</p>
+                    <p className="text-sm text-muted-foreground">Salida</p>
+                    <p className="font-bold text-xl">{vuelos.ida.hora_salida}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-muted-foreground">Llegada</p>
-                    <p className="font-semibold text-lg">{vuelos.ida.hora_llegada}</p>
+                    <p className="text-sm text-muted-foreground">Llegada</p>
+                    <p className="font-bold text-xl">{vuelos.ida.hora_llegada}</p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t">
-                  <div className="flex items-center gap-4 text-sm">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      {vuelos.ida.duracion}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-4 w-4" />
-                      {vuelos.ida.escalas === 0 ? "Directo" : `${vuelos.ida.escalas} escala(s)`}
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <span className="text-2xl font-bold text-primary">
-                    ${vuelos.ida.precio}
+                <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="h-4 w-4" />
+                    {vuelos.ida.duracion}
                   </span>
-                  <span className="text-muted-foreground text-sm ml-2">USD por persona</span>
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4" />
+                    {vuelos.ida.escalas === 0 ? "Directo" : `${vuelos.ida.escalas} escala(s)`}
+                  </span>
+                  <Badge>{vuelos.ida.clase}</Badge>
+                </div>
+                <div className="pt-3 border-t flex items-center justify-between">
+                  <div>
+                  <span className="text-2xl font-bold text-primary">
+                    {fmt(vuelos.ida.precio)}
+                  </span>
+                    <span className="text-sm text-muted-foreground ml-2">por persona</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Fuente: {getSourceNameFromUrl(vuelos.ida.url_reserva)}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Return Flight */}
-          <Card className="border-2">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Plane className="h-5 w-5 text-primary rotate-180" />
-                Vuelo de Vuelta
+          <Card className="border-2 hover:border-primary/40 transition-colors">
+            <CardHeader className="bg-gradient-to-r from-green-500/10 to-transparent">
+              <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <Plane className="h-5 w-5 text-primary rotate-180" />
+                  Vuelo de Vuelta
+                </span>
+                <Badge variant="secondary">{vuelos.vuelta.numero_vuelo}</Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-lg">{vuelos.vuelta.aerolinea}</span>
-                  <Badge variant="secondary">{vuelos.vuelta.numero_vuelo}</Badge>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
+            <CardContent className="space-y-4 pt-6">
+              <div className="space-y-3">
+                <div className="text-xl font-semibold">{vuelos.vuelta.aerolinea}</div>
+                <div className="text-sm text-muted-foreground">Fecha: {data.data?.fecha_vuelta}</div>
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-muted-foreground">Salida</p>
-                    <p className="font-semibold text-lg">{vuelos.vuelta.hora_salida}</p>
+                    <p className="text-sm text-muted-foreground">Salida</p>
+                    <p className="font-bold text-xl">{vuelos.vuelta.hora_salida}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-muted-foreground">Llegada</p>
-                    <p className="font-semibold text-lg">{vuelos.vuelta.hora_llegada}</p>
+                    <p className="text-sm text-muted-foreground">Llegada</p>
+                    <p className="font-bold text-xl">{vuelos.vuelta.hora_llegada}</p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t">
-                  <div className="flex items-center gap-4 text-sm">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      {vuelos.vuelta.duracion}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-4 w-4" />
-                      {vuelos.vuelta.escalas === 0 ? "Directo" : `${vuelos.vuelta.escalas} escala(s)`}
-                    </span>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <span className="text-2xl font-bold text-primary">
-                    ${vuelos.vuelta.precio}
+                <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="h-4 w-4" />
+                    {vuelos.vuelta.duracion}
                   </span>
-                  <span className="text-muted-foreground text-sm ml-2">USD por persona</span>
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4" />
+                    {vuelos.vuelta.escalas === 0 ? "Directo" : `${vuelos.vuelta.escalas} escala(s)`}
+                  </span>
+                  <Badge>{vuelos.vuelta.clase}</Badge>
+                </div>
+                <div className="pt-3 border-t flex items-center justify-between">
+                  <div>
+                  <span className="text-2xl font-bold text-primary">
+                    {fmt(vuelos.vuelta.precio)}
+                  </span>
+                    <span className="text-sm text-muted-foreground ml-2">por persona</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Fuente: {getSourceNameFromUrl(vuelos.vuelta.url_reserva)}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
-
-        {/* Total Price */}
-        <Card className="bg-primary/5 border-2 border-primary/20">
-          <CardContent className="p-6">
+        <Card className="border-2 border-primary/30 bg-primary/5">
+          <CardContent className="py-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Precio Total de Vuelos</p>
-                <p className="text-3xl font-bold text-primary">${vuelos.precio_total} USD</p>
-              </div>
-              <DollarSign className="h-12 w-12 text-primary/50" />
+              <span className="font-semibold">Total Vuelos:</span>
+              <span className="text-2xl font-bold text-primary">
+                {fmt(vuelos.precio_total)}
+              </span>
             </div>
           </CardContent>
         </Card>
       </section>
 
-      {/* Trip Summary */}
-      <section>
-        <Card className="border-2">
-          <CardHeader>
-            <CardTitle className="text-2xl">Resumen del Viaje</CardTitle>
+      {/* Accommodation Section */}
+      <section className="space-y-4">
+        <h3 className="text-2xl font-bold flex items-center gap-2">
+          <Hotel className="h-6 w-6 text-primary" />
+          Alojamiento
+        </h3>
+        <Card className="border-2 hover:border-primary/40 transition-colors">
+          <CardHeader className="bg-gradient-to-r from-purple-500/10 to-transparent">
+            <CardTitle className="flex items-center justify-between">
+              <span className="text-2xl">{alojamiento.nombre}</span>
+              {alojamiento.estrellas && (
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: alojamiento.estrellas }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+              )}
+            </CardTitle>
+            <CardDescription className="flex items-center gap-2 text-base">
+              <MapPin className="h-4 w-4" />
+              {alojamiento.ubicacion}
+            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <MapPin className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Destino</p>
-                  <p className="font-semibold text-lg">{itinerario.resumen.destino}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Calendar className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Duración</p>
-                  <p className="font-semibold text-lg">
-                    {itinerario.resumen.duracion_dias} días
-                  </p>
+          <CardContent className="space-y-4 pt-6">
+            <div className="space-y-2">
+              <Badge variant="secondary" className="text-sm">{alojamiento.tipo}</Badge>
+              <p className="text-muted-foreground">{alojamiento.descripcion}</p>
+            </div>
+
+            {alojamiento.servicios && alojamiento.servicios.length > 0 && (
+              <div className="space-y-2">
+                <p className="font-semibold text-sm">Servicios:</p>
+                <div className="flex flex-wrap gap-2">
+                  {alojamiento.servicios.map((servicio, idx) => (
+                    <Badge key={idx} variant="outline" className="gap-1.5">
+                      {servicio.toLowerCase().includes('wifi') && <Wifi className="h-3 w-3" />}
+                      {servicio.toLowerCase().includes('desayuno') && <Coffee className="h-3 w-3" />}
+                      {servicio}
+                    </Badge>
+                  ))}
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <DollarSign className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Presupuesto Estimado</p>
-                  <p className="font-semibold text-lg">
-                    ${itinerario.resumen.presupuesto_total_estimado.toLocaleString()} USD
-                  </p>
-                </div>
+            )}
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t">
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Por Noche</p>
+                <p className="font-bold text-lg">{fmt(alojamiento.precio_por_noche)}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Noches</p>
+                <p className="font-bold text-lg">{alojamiento.noches}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Total</p>
+                <p className="font-bold text-lg text-primary">{fmt(alojamiento.precio_total)}</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="text-xs text-muted-foreground">Fuente: {getSourceNameFromUrl(alojamiento.url_reserva)}</div>
+                <ExternalLinkButton href={alojamiento.url_maps}>
+                  <Map className="h-3.5 w-3.5" />
+                  Mapa
+                </ExternalLinkButton>
               </div>
             </div>
           </CardContent>
         </Card>
       </section>
 
-      {/* Daily Itinerary */}
+      {/* Daily Itinerary Section */}
       <section className="space-y-4">
         <h3 className="text-2xl font-bold flex items-center gap-2">
           <Calendar className="h-6 w-6 text-primary" />
-          Itinerario Diario
+          Itinerario Día a Día
         </h3>
         <div className="space-y-6">
-          {itinerario.itinerario_diario.map((dia) => (
-            <Card key={dia.dia} className="border-2">
-              <CardHeader className="bg-primary/5">
-                <div className="flex items-center justify-between">
+          {itinerario_diario.map((dia, idx) => (
+            <Card key={idx} className="border-2 hover:border-primary/40 transition-colors">
+              <CardHeader className="bg-gradient-to-r from-orange-500/10 to-transparent">
+                <div className="flex items-start justify-between">
                   <div>
                     <CardTitle className="text-xl">
                       Día {dia.dia}: {dia.titulo}
@@ -232,79 +314,92 @@ export function Results({ data, onNewSearch }: ResultsProps) {
                       {dia.fecha}
                     </CardDescription>
                   </div>
-                  <Badge variant="secondary" className="text-sm px-3 py-1">
-                    ${dia.presupuesto_dia} USD
+                    <Badge variant="secondary" className="text-base px-3 py-1">
+                    {fmt(dia.presupuesto_dia)}
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="pt-6 space-y-6">
+              <CardContent className="space-y-6 pt-6">
                 {/* Activities */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold flex items-center gap-2">
-                    <MapPin className="h-4 w-4" />
-                    Actividades
-                  </h4>
+                {dia.actividades && dia.actividades.length > 0 && (
                   <div className="space-y-3">
-                    {dia.actividades.map((actividad, idx) => (
-                      <div
-                        key={idx}
-                        className="flex gap-4 p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
-                      >
-                        <div className="flex-shrink-0">
-                          <Badge variant="outline" className="font-mono">
-                            {actividad.hora}
-                          </Badge>
-                        </div>
-                        <div className="flex-1 space-y-1">
-                          <p className="font-semibold">{actividad.actividad}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {actividad.descripcion}
-                          </p>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              {actividad.duracion}
-                            </span>
-                            {actividad.precio_estimado > 0 && (
-                              <span className="flex items-center gap-1 font-semibold text-primary">
-                                <DollarSign className="h-3 w-3" />
-                                ${actividad.precio_estimado}
-                              </span>
-                            )}
+                    <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
+                      Actividades
+                    </h4>
+                    <div className="space-y-4">
+                      {dia.actividades.map((actividad, actIdx) => (
+                        <div key={actIdx} className="flex gap-4 p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                          <div className="flex-shrink-0">
+                            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary font-bold">
+                              {actividad.hora}
+                            </div>
+                          </div>
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1">
+                                <h5 className="font-semibold text-lg">{actividad.actividad}</h5>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                  {actividad.descripcion}
+                                </p>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <p className="font-bold text-primary">{fmt(actividad.precio_estimado)}</p>
+                                <p className="text-xs text-muted-foreground">{actividad.duracion}</p>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <ExternalLinkButton href={actividad.url_maps}>
+                                <Map className="h-3 w-3" />
+                                Mapa
+                              </ExternalLinkButton>
+                              <ExternalLinkButton href={actividad.url_info}>
+                                Info
+                              </ExternalLinkButton>
+                              {/* Mantener posibles reservas para actividades si existen */}
+                              {actividad.url_reserva && (
+                                <ExternalLinkButton href={actividad.url_reserva}>
+                                  Reservar
+                                </ExternalLinkButton>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Restaurants */}
-                {dia.comidas_recomendadas.length > 0 && (
+                {dia.comidas_recomendadas && dia.comidas_recomendadas.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="font-semibold flex items-center gap-2">
+                    <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                       <Utensils className="h-4 w-4" />
                       Restaurantes Recomendados
                     </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {dia.comidas_recomendadas.map((comida, idx) => (
-                        <div
-                          key={idx}
-                          className="p-4 rounded-lg border bg-card"
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <div>
-                              <Badge variant="secondary" className="mb-2">
-                                {comida.tipo}
-                              </Badge>
-                              <p className="font-semibold">{comida.restaurante}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {dia.comidas_recomendadas.map((comida, comIdx) => (
+                        <div key={comIdx} className="p-4 rounded-lg border-2 border-border hover:border-primary/40 transition-colors">
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex-1">
+                              <Badge variant="outline" className="mb-2">{comida.tipo}</Badge>
+                              <h5 className="font-semibold">{comida.restaurante}</h5>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {comida.descripcion}
+                              </p>
                             </div>
-                            <span className="text-sm font-semibold text-primary">
-                              ${comida.precio_estimado}
-                            </span>
+                            <p className="font-bold text-primary flex-shrink-0">{fmt(comida.precio_estimado)}</p>
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            {comida.descripcion}
-                          </p>
+                          <div className="flex gap-2 mt-3">
+                            <ExternalLinkButton href={comida.url_maps}>
+                              <Map className="h-3 w-3" />
+                              Mapa
+                            </ExternalLinkButton>
+                            {comida.url_reserva && (
+                              <ExternalLinkButton href={comida.url_reserva}>
+                                Reservar
+                              </ExternalLinkButton>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -316,46 +411,61 @@ export function Results({ data, onNewSearch }: ResultsProps) {
         </div>
       </section>
 
-      {/* Budget */}
+      {/* Budget Breakdown */}
       <section className="space-y-4">
         <h3 className="text-2xl font-bold flex items-center gap-2">
           <CreditCard className="h-6 w-6 text-primary" />
           Presupuesto Detallado
         </h3>
         <Card className="border-2">
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <BudgetItem
-                label="Vuelos"
-                amount={itinerario.presupuesto_detallado.vuelos_total}
-              />
-              <BudgetItem
-                label="Alojamiento"
-                amount={itinerario.presupuesto_detallado.alojamiento_estimado}
-              />
-              <BudgetItem
-                label="Actividades"
-                amount={itinerario.presupuesto_detallado.actividades_total}
-              />
-              <BudgetItem
-                label="Comidas"
-                amount={itinerario.presupuesto_detallado.comidas_total}
-              />
-              <BudgetItem
-                label="Transporte Local"
-                amount={itinerario.presupuesto_detallado.transporte_local}
-              />
-              <div className="border-t pt-4 mt-4">
-                <div className="flex items-center justify-between text-lg font-semibold">
-                  <span>Total por Persona</span>
-                  <span className="text-primary">
-                    ${itinerario.presupuesto_detallado.total_por_persona.toLocaleString()} USD
+          <CardContent className="pt-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2">
+                  <Plane className="h-4 w-4 text-muted-foreground" />
+                  Vuelos
+                </span>
+                <span className="font-semibold">{fmt(presupuesto_detallado.vuelos_total)}</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2">
+                  <Hotel className="h-4 w-4 text-muted-foreground" />
+                  Alojamiento
+                </span>
+                <span className="font-semibold">{fmt(presupuesto_detallado.alojamiento_estimado)}</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  Actividades
+                </span>
+                <span className="font-semibold">{fmt(presupuesto_detallado.actividades_total)}</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2">
+                  <Utensils className="h-4 w-4 text-muted-foreground" />
+                  Comidas
+                </span>
+                <span className="font-semibold">{fmt(presupuesto_detallado.comidas_total)}</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  Transporte Local
+                </span>
+                <span className="font-semibold">{fmt(presupuesto_detallado.transporte_local)}</span>
+              </div>
+              <div className="border-t-2 pt-3 mt-3">
+                <div className="flex items-center justify-between text-lg">
+                  <span className="font-bold">Total por Persona</span>
+                  <span className="font-bold text-primary">
+                    {fmt(presupuesto_detallado.total_por_persona)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-2xl font-bold mt-2">
-                  <span>Total General</span>
-                  <span className="text-primary">
-                    ${itinerario.presupuesto_detallado.total_general.toLocaleString()} USD
+                <div className="flex items-center justify-between text-xl mt-2">
+                  <span className="font-bold">Total General</span>
+                  <span className="font-bold text-2xl text-primary">
+                    {fmt(presupuesto_detallado.total_general)}
                   </span>
                 </div>
               </div>
@@ -371,114 +481,109 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           Recomendaciones
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* What to Bring */}
-          <Card>
+          <Card className="border-2">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <Luggage className="h-5 w-5" />
                 Qué Llevar
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {itinerario.recomendaciones.que_llevar.map((item, idx) => (
+                {recomendaciones.que_llevar.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <ArrowRight className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                    <span className="text-sm">{item}</span>
+                    <span className="text-primary mt-1">•</span>
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
 
-          {/* Weather */}
-          <Card>
+          <Card className="border-2">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <Cloud className="h-5 w-5" />
                 Clima
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm">{itinerario.recomendaciones.clima}</p>
+              <p>{recomendaciones.clima}</p>
             </CardContent>
           </Card>
 
-          {/* Currency */}
-          <Card>
+          <Card className="border-2">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <DollarSign className="h-5 w-5" />
                 Moneda Local
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm">{itinerario.recomendaciones.moneda_local}</p>
+              <p>{recomendaciones.moneda_local}</p>
             </CardContent>
           </Card>
 
-          {/* Language */}
-          <Card>
+          <Card className="border-2">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <Languages className="h-5 w-5" />
                 Idioma
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm">{itinerario.recomendaciones.idioma}</p>
+              <p>{recomendaciones.idioma}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-2 md:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Lightbulb className="h-5 w-5" />
+                Consejos Importantes
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {recomendaciones.consejos_importantes.map((consejo, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>{consejo}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="border-2 md:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Smartphone className="h-5 w-5" />
+                Apps Útiles
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {recomendaciones.apps_utiles.map((app, idx) => (
+                  <Badge key={idx} variant="secondary" className="text-sm">
+                    {app}
+                  </Badge>
+                ))}
+              </div>
             </CardContent>
           </Card>
         </div>
-
-        {/* Important Tips */}
-        <Card className="border-2 border-primary/20 bg-primary/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lightbulb className="h-5 w-5" />
-              Consejos Importantes
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {itinerario.recomendaciones.consejos_importantes.map((consejo, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <ArrowRight className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                  <span className="text-sm">{consejo}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-
-        {/* Useful Apps */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Smartphone className="h-5 w-5" />
-              Apps Útiles
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {itinerario.recomendaciones.apps_utiles.map((app, idx) => (
-                <Badge key={idx} variant="secondary" className="text-sm">
-                  {app}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </section>
-    </div>
-  );
-}
 
-function BudgetItem({ label, amount }: { label: string; amount: number }) {
-  return (
-    <div className="flex items-center justify-between py-2">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-semibold">${amount.toLocaleString()} USD</span>
+      {/* Footer */}
+      <div className="text-center py-8">
+        <button
+          onClick={onNewSearch}
+          className="px-6 py-3 text-base font-semibold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors"
+        >
+          Planificar Otro Viaje
+        </button>
+      </div>
     </div>
   );
 }

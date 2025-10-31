@@ -19,9 +19,15 @@ class Settings:
     DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
     # Gemini Model Configuration
-    GEMINI_MODEL = 'gemini-2.0-flash-exp'
+    GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash-exp')
     GEMINI_TEMPERATURE = 0.7
     GEMINI_MAX_OUTPUT_TOKENS = 8192
+    GEMINI_CHUNKED = os.getenv('GEMINI_CHUNKED', 'true').lower() == 'true'
+    GEMINI_DAYS_PER_CALL = int(os.getenv('GEMINI_DAYS_PER_CALL', '2'))
+    GEMINI_MAX_WORKERS = int(os.getenv('GEMINI_MAX_WORKERS', '3'))
+
+    # Currency settings
+    USD_ARS_RATE = float(os.getenv('USD_ARS_RATE', '1000'))
 
     # UI Configuration
     WINDOW_WIDTH = 900

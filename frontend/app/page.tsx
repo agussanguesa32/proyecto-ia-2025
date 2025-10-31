@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ItineraryForm } from "@/components/itinerary/form";
 import { LoadingState } from "@/components/itinerary/loading";
 import { Results } from "@/components/itinerary/results";
-import { generateItinerary, ApiError } from "@/lib/api/client";
+import { generateItinerary, ApiError, startItineraryJob } from "@/lib/api/client";
 import type { ItineraryRequest, ItineraryResponse } from "@/lib/api/types";
 
 type AppState = "form" | "loading" | "results" | "error";
@@ -13,22 +13,30 @@ export default function Home() {
   const [state, setState] = useState<AppState>("form");
   const [result, setResult] = useState<ItineraryResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
 
   const handleSubmit = async (data: ItineraryRequest) => {
     setState("loading");
     setError(null);
+    setJobId(null);
 
     try {
-      const response = await generateItinerary(data);
-      setResult(response);
-      setState("results");
+      const start = await startItineraryJob(data);
+      setJobId(start.job_id);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
+      // Fallback al endpoint directo si el async falla
+      try {
+        const response = await generateItinerary(data);
+        setResult(response);
+        setState("results");
+      } catch (err2) {
+        if (err2 instanceof ApiError) {
+          setError(err2.message);
+        } else {
+          setError("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
+        }
+        setState("error");
       }
-      setState("error");
     }
   };
 
@@ -36,6 +44,7 @@ export default function Home() {
     setState("form");
     setResult(null);
     setError(null);
+    setJobId(null);
   };
 
   return (
@@ -61,7 +70,19 @@ export default function Home() {
         )}
 
         {/* Loading State */}
-        {state === "loading" && <LoadingState />}
+        {state === "loading" && (
+          <LoadingState
+            jobId={jobId ?? undefined}
+            onComplete={(data) => {
+              setResult(data);
+              setState("results");
+            }}
+            onError={(msg) => {
+              setError(msg);
+              setState("error");
+            }}
+          />
+        )}
 
         {/* Results State */}
         {state === "results" && result && (

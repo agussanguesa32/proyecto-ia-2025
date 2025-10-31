@@ -5,7 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plane, Calendar, Users } from "lucide-react";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Plane, Calendar, Users, Wallet } from "lucide-react";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 import type { ItineraryRequest } from "@/lib/api/types";
 
 interface ItineraryFormProps {
@@ -20,7 +25,12 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
     fecha_ida: "",
     fecha_vuelta: "",
     num_personas: 1,
+    budget_level: "intermedio",
+    currency: 'USD',
   });
+
+  const [fechaIdaDate, setFechaIdaDate] = useState<Date>();
+  const [fechaVueltaDate, setFechaVueltaDate] = useState<Date>();
 
   const [errors, setErrors] = useState<Partial<Record<keyof ItineraryRequest, string>>>({});
 
@@ -73,12 +83,6 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
   };
-
-  // Set default dates (today and 7 days from now)
-  const today = new Date().toISOString().split("T")[0];
-  const weekFromNow = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
 
   return (
     <Card className="w-full max-w-4xl mx-auto shadow-2xl border-2">
@@ -140,38 +144,83 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
           {/* Fechas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label htmlFor="fecha_ida" className="text-base font-semibold flex items-center gap-2">
+              <Label className="text-base font-semibold flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 Fecha de Ida
               </Label>
-              <Input
-                id="fecha_ida"
-                type="date"
-                value={formData.fecha_ida}
-                onChange={(e) => handleChange("fecha_ida", e.target.value)}
-                disabled={isLoading}
-                min={today}
-                className={`h-11 ${errors.fecha_ida ? "border-red-500" : ""}`}
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    disabled={isLoading}
+                    className={cn(
+                      "w-full h-11 justify-start text-left font-normal",
+                      !fechaIdaDate && "text-muted-foreground",
+                      errors.fecha_ida && "border-red-500"
+                    )}
+                  >
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {fechaIdaDate ? format(fechaIdaDate, "PPP", { locale: es }) : "Selecciona una fecha"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="single"
+                    selected={fechaIdaDate}
+                    onSelect={(date) => {
+                      setFechaIdaDate(date);
+                      if (date) {
+                        handleChange("fecha_ida", format(date, "yyyy-MM-dd"));
+                      }
+                    }}
+                    disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
               {errors.fecha_ida && (
                 <p className="text-sm text-red-500">{errors.fecha_ida}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="fecha_vuelta" className="text-base font-semibold flex items-center gap-2">
+              <Label className="text-base font-semibold flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 Fecha de Vuelta
               </Label>
-              <Input
-                id="fecha_vuelta"
-                type="date"
-                value={formData.fecha_vuelta}
-                onChange={(e) => handleChange("fecha_vuelta", e.target.value)}
-                disabled={isLoading}
-                min={formData.fecha_ida || today}
-                className={`h-11 ${errors.fecha_vuelta ? "border-red-500" : ""}`}
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    disabled={isLoading}
+                    className={cn(
+                      "w-full h-11 justify-start text-left font-normal",
+                      !fechaVueltaDate && "text-muted-foreground",
+                      errors.fecha_vuelta && "border-red-500"
+                    )}
+                  >
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {fechaVueltaDate ? format(fechaVueltaDate, "PPP", { locale: es }) : "Selecciona una fecha"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="single"
+                    selected={fechaVueltaDate}
+                    onSelect={(date) => {
+                      setFechaVueltaDate(date);
+                      if (date) {
+                        handleChange("fecha_vuelta", format(date, "yyyy-MM-dd"));
+                      }
+                    }}
+                    disabled={(date) => {
+                      const minDate = fechaIdaDate || new Date(new Date().setHours(0, 0, 0, 0));
+                      return date <= minDate;
+                    }}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
               {errors.fecha_vuelta && (
                 <p className="text-sm text-red-500">{errors.fecha_vuelta}</p>
               )}
@@ -197,6 +246,100 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
             {errors.num_personas && (
               <p className="text-sm text-red-500">{errors.num_personas}</p>
             )}
+          </div>
+
+          {/* Nivel de Presupuesto */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold flex items-center gap-2">
+              <Wallet className="h-4 w-4" />
+              Nivel de Presupuesto
+            </Label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button
+                type="button"
+                onClick={() => handleChange("budget_level", "economico")}
+                disabled={isLoading}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  formData.budget_level === "economico"
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "border-gray-200 hover:border-primary/50"
+                } disabled:opacity-50`}
+              >
+                <div className="text-left space-y-2">
+                  <div className="font-semibold text-lg">💰 Económico</div>
+                  <div className="text-sm text-muted-foreground">
+                    Hostales, comidas locales, actividades gratuitas
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleChange("budget_level", "intermedio")}
+                disabled={isLoading}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  formData.budget_level === "intermedio"
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "border-gray-200 hover:border-primary/50"
+                } disabled:opacity-50`}
+              >
+                <div className="text-left space-y-2">
+                  <div className="font-semibold text-lg">💎 Intermedio</div>
+                  <div className="text-sm text-muted-foreground">
+                    Hoteles 3*, restaurantes mid-range, tours organizados
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleChange("budget_level", "costoso")}
+                disabled={isLoading}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  formData.budget_level === "costoso"
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "border-gray-200 hover:border-primary/50"
+                } disabled:opacity-50`}
+              >
+                <div className="text-left space-y-2">
+                  <div className="font-semibold text-lg">👑 Costoso</div>
+                  <div className="text-sm text-muted-foreground">
+                    Hoteles 4-5*, experiencias premium, restaurantes gourmet
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Moneda */}
+          <div className="space-y-2">
+            <Label className="text-base font-semibold">Moneda</Label>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => handleChange("currency", 'USD')}
+                disabled={isLoading}
+                className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                  formData.currency === 'USD'
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "border-gray-200 hover:border-primary/50"
+                } disabled:opacity-50`}
+              >
+                USD
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChange("currency", 'ARS')}
+                disabled={isLoading}
+                className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                  formData.currency === 'ARS'
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "border-gray-200 hover:border-primary/50"
+                } disabled:opacity-50`}
+              >
+                ARS
+              </button>
+            </div>
           </div>
 
           {/* Submit Button */}
