@@ -124,10 +124,6 @@ export default function Home() {
           </div>
         )}
 
-        {/* Footer */}
-        <footer className="mt-16 text-center text-sm text-muted-foreground">
-          <p>Powered by Google Gemini AI</p>
-        </footer>
       </div>
     </main>
   );

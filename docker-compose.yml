@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Backend FastAPI
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: travel-planner-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - /app/venv
+      - /app/__pycache__
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - travel-planner-network
+    restart: unless-stopped
+
+  # Frontend Next.js
+  frontend:
+    image: node:20-alpine
+    container_name: travel-planner-frontend
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env.local
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - backend
+    networks:
+      - travel-planner-network
+    restart: unless-stopped
+
+networks:
+  travel-planner-network:
+    driver: bridge

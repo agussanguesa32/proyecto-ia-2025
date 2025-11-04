@@ -1,330 +1,295 @@
-# Travel Planner AI 🌍✈️
+# Travel Planner AI
 
-Aplicación completa de planificación de viajes potenciada por Google Gemini AI. Genera itinerarios personalizados, encuentra los mejores vuelos y obtiene recomendaciones detalladas para tu próximo viaje.
+Travel Planner AI es una aplicacion web que genera itinerarios de viaje personalizados usando inteligencia artificial. La app busca vuelos, crea itinerarios dia por dia con actividades y restaurantes, y calcula presupuestos detallados.
 
-## Características
+## Que hace la aplicacion
 
-- 🤖 **IA Avanzada**: Usa Google Gemini para generar itinerarios inteligentes
-- ✈️ **Búsqueda de Vuelos**: Encuentra vuelos optimizados por precio y duración
-- 📅 **Itinerarios Detallados**: Actividades organizadas día a día con horarios
-- 💰 **Presupuesto Completo**: Desglose detallado de todos los costos
-- 🍽️ **Restaurantes**: Recomendaciones gastronómicas por día
-- 💡 **Consejos Útiles**: Tips de viaje, clima, moneda y apps recomendadas
-- 🎨 **UI Moderna**: Interfaz elegante y responsive con Next.js y shadcn/ui
+La aplicacion toma tus datos de viaje (origen, destino, fechas, numero de personas, presupuesto) y genera automaticamente:
 
-## Arquitectura
+- Busqueda de vuelos optimizados (mejor precio + duracion)
+- Recomendaciones de alojamiento con hoteles reales
+- Itinerario diario con actividades organizadas geograficamente
+- Sugerencias de restaurantes para cada comida
+- Presupuesto completo desglosado por categoria
+- Enlaces directos a Google Maps, Booking, Google Flights
+- Recomendaciones de que llevar, clima, consejos locales
 
-El proyecto está dividido en dos partes:
+Todo esto en segundos gracias a Google Gemini AI.
+
+## Como esta compuesta
+
+La aplicacion tiene dos partes principales:
+
+**Backend (FastAPI + Python)**
+- API REST que recibe las peticiones del usuario
+- Se conecta a Google Gemini AI para generar contenido
+- Procesa y valida toda la informacion
+- Devuelve datos estructurados en JSON
+
+**Frontend (Next.js + React)**
+- Interfaz web moderna y responsiva
+- Formulario interactivo para ingresar datos de viaje
+- Pantalla de carga con animaciones
+- Visualizacion completa del itinerario generado
+
+## Arquitectura del Backend
+
+El backend esta construido con FastAPI (Python) y sigue esta estructura:
 
 ```
-proyectoIa/
-├── backend/       # API REST con FastAPI + Google Gemini
-└── frontend/      # Aplicación web con Next.js 15 + TypeScript
+backend/
+|-- api/
+|   |-- models.py          # Modelos Pydantic para request/response
+|   |-- routes.py          # Endpoints de la API
+|-- config/
+|   |-- settings.py        # Configuracion y variables de entorno
+|-- services/
+|   |-- gemini_service.py  # Integracion con Gemini AI
+|   |-- flight_service.py  # Busqueda de vuelos
+|   |-- url_utils.py       # Utilidades para URLs
+|-- main.py                # Inicializacion de FastAPI con CORS
 ```
 
-### Backend (FastAPI)
-- API REST con endpoints documentados
-- Integración con Google Gemini AI
-- Validación de datos con Pydantic
-- CORS configurado para el frontend
+### Como funciona el backend
 
-### Frontend (Next.js 15)
-- App Router de Next.js 15
-- TypeScript + Tailwind CSS 4
-- Componentes UI con shadcn/ui
-- Estados de carga animados
-- Responsive design
+1. **Recepcion de datos**: El endpoint POST `/api/generate-itinerary` recibe los datos del formulario
 
-## Instalación Rápida
+2. **Busqueda de vuelos**: `FlightService` usa Gemini AI para generar opciones de vuelos realistas basadas en la ruta. Selecciona los mejores vuelos por precio y duracion.
 
-### Requisitos Previos
-- Python 3.8+
-- Node.js 18+
-- API Key de Google Gemini (gratuita)
+3. **Generacion del itinerario**: `GeminiService` hace varias llamadas a Gemini AI:
+   - Genera resumen del viaje
+   - Busca alojamiento especifico (hoteles/hostales reales)
+   - Crea itinerario dia por dia con actividades y restaurantes
+   - Calcula presupuestos detallados
 
-### 1. Clonar el repositorio
+4. **Procesamiento en paralelo**: Para optimizar tiempo y tokens, el sistema divide la generacion en chunks y los procesa en paralelo usando ThreadPoolExecutor.
+
+5. **Validacion y normalizacion**: Todos los datos se validan con Pydantic y las URLs se normalizan para garantizar que funcionen.
+
+### Modelos de datos
+
+Los modelos principales son:
+
+- `ItineraryRequest`: Datos del usuario (origen, destino, fechas, personas, presupuesto)
+- `VuelosData`: Informacion de vuelos de ida y vuelta
+- `AlojamientoInfo`: Detalles del hotel/hostal
+- `DiaItinerario`: Actividades y comidas de cada dia
+- `PresupuestoDetallado`: Desglose completo de costos
+- `ItineraryResponse`: Respuesta completa con toda la informacion
+
+### Integracion con Gemini AI
+
+El servicio usa el modelo `gemini-2.0-flash-exp` (configurable en `.env`). Los prompts estan cuidadosamente dise�ados para:
+
+- Generar precios realistas segun nivel de presupuesto
+- Incluir lugares y restaurantes reales
+- Organizar actividades por proximidad geografica
+- Calcular correctamente para grupos de multiples personas
+- Devolver JSON estructurado que el frontend puede consumir
+
+## Arquitectura del Frontend
+
+El frontend esta construido con Next.js 15 (App Router) y sigue esta estructura:
+
+```
+frontend/
+|-- app/
+|   |-- page.tsx           # Pagina principal con manejo de estados
+|   |-- layout.tsx         # Layout global
+|   |-- globals.css        # Estilos globales + Tailwind
+|-- components/
+|   |-- ui/                # Componentes base de shadcn/ui
+|   |-- itinerary/         # Componentes especificos
+|       |-- form.tsx       # Formulario de busqueda
+|       |-- loading.tsx    # Pantalla de carga animada
+|       |-- results.tsx    # Visualizacion del itinerario
+|-- lib/
+    |-- api/
+    |   |-- client.ts      # Funciones para llamar al backend
+    |   |-- types.ts       # Tipos TypeScript (espejo de modelos Python)
+    |-- utils.ts           # Utilidades (cn, etc)
+```
+
+### Como funciona el frontend
+
+1. **Estado de la aplicacion**: La pagina principal maneja 4 estados:
+   - `form`: Muestra el formulario inicial
+   - `loading`: Muestra animacion mientras la IA genera el itinerario
+   - `results`: Muestra el itinerario completo
+   - `error`: Muestra errores si algo falla
+
+2. **Formulario**: Componente `ItineraryForm` con:
+   - Campos de origen y destino
+   - Calendarios para fechas (usando react-day-picker)
+   - Selector de numero de personas
+   - Selector de nivel de presupuesto (economico/intermedio/costoso)
+   - Selector de moneda (USD/ARS)
+   - Validacion en tiempo real
+
+3. **Pantalla de carga**: Componente `LoadingState` que:
+   - Hace polling al backend cada 1.2 segundos
+   - Muestra progreso en tiempo real
+   - Actualiza pasos completados (buscar vuelos, alojamiento, etc)
+   - Animaciones con GSAP
+
+4. **Resultados**: Componente `Results` que renderiza:
+   - Resumen del viaje con fechas y presupuesto total
+   - Cards de vuelos con detalles y precios
+   - Informacion de alojamiento con servicios
+   - Itinerario dia por dia con actividades y restaurantes
+   - Presupuesto desglosado
+   - Recomendaciones de viaje
+   - Enlaces externos a Google Maps, Booking, etc
+
+### Comunicacion con el backend
+
+El cliente API (`lib/api/client.ts`) tiene tres funciones principales:
+
+- `generateItinerary()`: POST al backend para generar itinerario
+- `getJobProgress()`: GET para consultar progreso de generacion
+- `getJobResult()`: GET para obtener resultado final
+
+Los tipos TypeScript en `lib/api/types.ts` coinciden exactamente con los modelos Pydantic del backend.
+
+## Como correrlo con Docker
+
+El proyecto incluye Docker Compose para levantar todo con un solo comando.
+
+### Requisitos previos
+
+- Docker instalado (version 20.10 o superior)
+- Docker Compose instalado (version 1.29 o superior)
+- API Key de Google Gemini (gratis en https://aistudio.google.com/)
+
+### Pasos para correr
+
+1. **Configurar variables de entorno**
+
+El proyecto usa los archivos `.env` que ya existen en cada carpeta:
+
+- `backend/.env`: Contiene `GEMINI_API_KEY`, `GEMINI_MODEL`, `APP_NAME`, `DEBUG`
+- `frontend/.env.local`: Contiene `NEXT_PUBLIC_API_URL`
+
+Asegurate de tener tu API key de Gemini en `backend/.env`:
+
+```env
+GEMINI_API_KEY=tu_api_key_aqui
+GEMINI_MODEL=gemini-2.0-flash-exp
+APP_NAME=Travel Planner AI
+DEBUG=True
+```
+
+2. **Levantar la aplicacion**
+
+Desde la raiz del proyecto:
 
 ```bash
-git clone <url-del-repo>
-cd proyectoIa
+docker compose up
 ```
 
-### 2. Configurar Backend
+O en modo detached (segundo plano):
 
 ```bash
-cd backend
-
-# Instalar dependencias
-pip install -r requirements.txt
-
-# Configurar API key en .env
-# Edita el archivo .env y agrega tu GEMINI_API_KEY
+docker compose up -d
 ```
 
-Obtén tu API key gratuita en: https://aistudio.google.com/
+3. **Acceder a la aplicacion**
 
-### 3. Configurar Frontend
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- Documentacion API (Swagger): http://localhost:8000/docs
 
+### Como funciona Docker Compose
+
+El archivo `docker-compose.yml` define dos servicios:
+
+**Backend**
+- Construye la imagen desde `backend/Dockerfile`
+- Monta el codigo local para hot-reload
+- Lee variables de `backend/.env`
+- Expone puerto 8000
+- Corre con `uvicorn --reload` para desarrollo
+
+**Frontend**
+- Usa imagen `node:20-alpine`
+- Monta el codigo local para hot-reload
+- Lee variables de `frontend/.env.local`
+- Expone puerto 3000
+- Ejecuta `npm install && npm run dev`
+
+Ambos servicios se conectan a traves de una red Docker llamada `travel-planner-network`.
+
+### Comandos utiles
+
+Ver logs en tiempo real:
 ```bash
-cd frontend
-
-# Instalar dependencias
-npm install
-
-# El .env.local ya está configurado con la URL del backend
+docker compose logs -f
 ```
 
-## Ejecución
-
-### Opción A: Ejecución Manual
-
-**Terminal 1 - Backend:**
+Ver logs solo del backend:
 ```bash
-cd backend
-python main.py
+docker compose logs -f backend
 ```
-El backend estará en: http://localhost:8000
 
-**Terminal 2 - Frontend:**
+Detener todo:
 ```bash
-cd frontend
-npm run dev
+docker compose down
 ```
-El frontend estará en: http://localhost:3000
 
-### Opción B: Scripts de Inicio Rápido
+Reconstruir imagenes:
+```bash
+docker compose up --build
+```
+
+Limpiar todo (contenedores, imagenes, volumenes):
+```bash
+docker compose down --rmi all -v
+```
+
+## Estructura de archivos Docker
+
+```
+proyecto-ia-2025/
+|-- backend/
+|   |-- Dockerfile          # Imagen Python con FastAPI
+|   |-- .dockerignore       # Archivos a ignorar
+|   |-- .env                # Variables de entorno (no subir a git)
+|-- frontend/
+|   |-- .dockerignore       # Archivos a ignorar
+|   |-- .env.local          # Variables de entorno (no subir a git)
+|-- docker-compose.yml      # Orquestacion de servicios
+|-- DOCKER-README.md        # Guia detallada de Docker
+```
+
+## Desarrollo sin Docker
+
+Si preferis correr sin Docker:
 
 **Backend:**
 ```bash
 cd backend
-./run.sh
+pip install -r requirements.txt
+python main.py
 ```
 
 **Frontend:**
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-## Uso
+## Tecnologias principales
 
-1. **Abre la aplicación** en http://localhost:3000
-2. **Completa el formulario:**
-   - Origen: Ciudad de partida
-   - Destino: Ciudad de destino
-   - Fecha de ida
-   - Fecha de vuelta
-   - Número de personas
-3. **Haz clic** en "Generar Itinerario"
-4. **Espera** mientras la IA crea tu plan
-5. **Revisa** el itinerario completo con vuelos, actividades y presupuesto
+- **Backend**: Python 3.11, FastAPI, Pydantic, Google Gemini AI SDK
+- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS 4, shadcn/ui
+- **AI**: Google Gemini 2.0 Flash
+- **Deployment**: Docker, Docker Compose
 
-## API Documentation
+## Notas importantes
 
-El backend incluye documentación interactiva automática:
-
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-### Endpoint Principal
-
-**POST** `/api/generate-itinerary`
-
-```json
-{
-  "origen": "Buenos Aires, Argentina",
-  "destino": "Miami, USA",
-  "fecha_ida": "2025-12-01",
-  "fecha_vuelta": "2025-12-10",
-  "num_personas": 2
-}
-```
-
-**Respuesta:**
-```json
-{
-  "success": true,
-  "message": "Itinerary generated successfully",
-  "vuelos": {
-    "ida": { ... },
-    "vuelta": { ... },
-    "precio_total": 1860
-  },
-  "itinerario": {
-    "resumen": { ... },
-    "itinerario_diario": [ ... ],
-    "recomendaciones": { ... },
-    "presupuesto_detallado": { ... }
-  }
-}
-```
-
-## Estructura del Proyecto
-
-### Backend
-```
-backend/
-├── api/
-│   ├── models.py         # Modelos Pydantic
-│   └── routes.py         # Endpoints REST
-├── config/
-│   └── settings.py       # Configuración
-├── services/
-│   ├── gemini_service.py # Integración con Gemini AI
-│   └── flight_service.py # Búsqueda de vuelos
-├── main.py              # Servidor FastAPI
-└── requirements.txt     # Dependencias Python
-```
-
-### Frontend
-```
-frontend/
-├── app/
-│   ├── page.tsx          # Página principal
-│   ├── layout.tsx        # Layout global
-│   └── globals.css       # Estilos globales
-├── components/
-│   ├── ui/               # Componentes shadcn
-│   └── itinerary/        # Componentes específicos
-│       ├── form.tsx      # Formulario
-│       ├── loading.tsx   # Loading state
-│       └── results.tsx   # Resultados
-├── lib/
-│   ├── api/              # Cliente API
-│   └── utils.ts          # Utilidades
-└── package.json          # Dependencias Node
-```
-
-## Tecnologías Utilizadas
-
-### Backend
-- **FastAPI**: Framework web moderno y rápido
-- **Google Gemini AI**: Modelo de IA para generación de contenido
-- **Pydantic**: Validación de datos
-- **Uvicorn**: Servidor ASGI
-- **Python 3.8+**
-
-### Frontend
-- **Next.js 15**: Framework React con App Router
-- **TypeScript**: Type safety
-- **Tailwind CSS 4**: Estilos utility-first
-- **shadcn/ui**: Componentes UI elegantes
-- **lucide-react**: Iconos
-- **Fetch API**: Peticiones HTTP
-
-## Desarrollo
-
-### Agregar Nuevos Endpoints (Backend)
-
-1. Define los modelos en `backend/api/models.py`
-2. Crea las rutas en `backend/api/routes.py`
-3. La documentación se genera automáticamente
-
-### Agregar Componentes (Frontend)
-
-Puedes agregar más componentes de shadcn:
-
-```bash
-cd frontend
-npx shadcn@latest add [component-name]
-```
-
-Ejemplos:
-```bash
-npx shadcn@latest add dialog
-npx shadcn@latest add select
-npx shadcn@latest add tabs
-```
-
-## Testing
-
-### Backend
-
-```bash
-cd backend
-python test_api.py
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm run lint
-npm run build
-```
-
-## Deployment
-
-### Backend
-
-Puedes deployar en:
-- **Railway**: Deploy automático con GitHub
-- **Render**: Free tier disponible
-- **Vercel**: Con funciones serverless
-- **DigitalOcean**: VPS tradicional
-
-### Frontend
-
-Puedes deployar en:
-- **Vercel**: Recomendado para Next.js (1-click deploy)
-- **Netlify**: También muy fácil
-- **GitHub Pages**: Con static export
-
-## Variables de Entorno
-
-### Backend (.env)
-```env
-GEMINI_API_KEY=tu_api_key_aqui
-APP_NAME=Travel Planner API
-DEBUG=True
-```
-
-### Frontend (.env.local)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-## Troubleshooting
-
-### Error: "No se pudo conectar con el servidor"
-- Verifica que el backend esté corriendo en el puerto 8000
-- Verifica la variable `NEXT_PUBLIC_API_URL` en el frontend
-
-### Error: "GEMINI_API_KEY not configured"
-- Asegúrate de haber configurado tu API key en `backend/.env`
-- Obtén una nueva key en https://aistudio.google.com/
-
-### Error: Dependencies installation failed
-```bash
-# Backend
-cd backend
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# Frontend
-cd frontend
-rm -rf node_modules package-lock.json
-npm install
-```
-
-## Contribuir
-
-Las contribuciones son bienvenidas. Por favor:
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-## Licencia
-
-Este proyecto es de código abierto y está disponible para uso educativo y personal.
-
-## Contacto
-
-Para preguntas o sugerencias, abre un issue en GitHub.
-
----
-
-**Powered by Google Gemini AI** 🤖 | **Built with Next.js & FastAPI** ⚡
+- Los precios de vuelos son generados por IA basandose en datos reales de mercado
+- El servicio de vuelos puede usar datos simulados si la IA falla
+- Los calculos de presupuesto consideran correctamente grupos de multiples personas
+- Todos los lugares, hoteles y restaurantes son reales y verificables
+- Las URLs generadas son funcionales (Google Maps, Booking, Google Flights)

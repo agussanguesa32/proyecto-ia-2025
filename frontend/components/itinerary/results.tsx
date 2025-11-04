@@ -218,9 +218,14 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           <CardContent className="py-4">
             <div className="flex items-center justify-between">
               <span className="font-semibold">Total Vuelos:</span>
-              <span className="text-2xl font-bold text-primary">
-                {fmt(vuelos.precio_total)}
-              </span>
+              <div className="text-right">
+                <span className="text-2xl font-bold text-primary">
+                  {fmt(vuelos.precio_total)}
+                </span>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {data.data?.num_personas > 1 ? `para ${data.data?.num_personas} personas` : ''}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -314,9 +319,12 @@ export function Results({ data, onNewSearch }: ResultsProps) {
                       {dia.fecha}
                     </CardDescription>
                   </div>
-                    <Badge variant="secondary" className="text-base px-3 py-1">
-                    {fmt(dia.presupuesto_dia)}
-                  </Badge>
+                    <div className="text-right">
+                      <Badge variant="secondary" className="text-base px-3 py-1">
+                        {fmt(dia.presupuesto_dia)}
+                      </Badge>
+                      <p className="text-xs text-muted-foreground mt-1">total del día</p>
+                    </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-6 pt-6">
@@ -344,6 +352,7 @@ export function Results({ data, onNewSearch }: ResultsProps) {
                               </div>
                               <div className="text-right flex-shrink-0">
                                 <p className="font-bold text-primary">{fmt(actividad.precio_estimado)}</p>
+                                <p className="text-xs text-muted-foreground">por persona</p>
                                 <p className="text-xs text-muted-foreground">{actividad.duracion}</p>
                               </div>
                             </div>
@@ -387,7 +396,10 @@ export function Results({ data, onNewSearch }: ResultsProps) {
                                 {comida.descripcion}
                               </p>
                             </div>
-                            <p className="font-bold text-primary flex-shrink-0">{fmt(comida.precio_estimado)}</p>
+                            <div className="text-right flex-shrink-0">
+                              <p className="font-bold text-primary">{fmt(comida.precio_estimado)}</p>
+                              <p className="text-xs text-muted-foreground">por persona</p>
+                            </div>
                           </div>
                           <div className="flex gap-2 mt-3">
                             <ExternalLinkButton href={comida.url_maps}>
@@ -417,6 +429,11 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           <CreditCard className="h-6 w-6 text-primary" />
           Presupuesto Detallado
         </h3>
+        {data.data?.num_personas > 1 && (
+          <p className="text-sm text-muted-foreground">
+            Los siguientes montos son para el grupo completo de {data.data?.num_personas} personas
+          </p>
+        )}
         <Card className="border-2">
           <CardContent className="pt-6">
             <div className="space-y-3">

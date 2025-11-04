@@ -47,7 +47,7 @@ class FlightService:
         if self.client:
             return self._buscar_vuelos_con_ia(origen, destino, fecha_ida, fecha_vuelta, num_personas, currency)
         else:
-            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency)
+            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency, num_personas)
 
     def _buscar_vuelos_con_ia(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, currency="USD"):
         """Use Gemini AI to generate realistic flight options."""
@@ -63,6 +63,9 @@ SEARCH:
 - Currency: {currency}
 
 GOAL: Provide the cheapest and shortest real flight options.
+
+IMPORTANT: The "precio" field must be the price PER PERSON (NOT the total for {num_personas} passengers).
+The system will multiply by {num_personas} automatically.
 
 Return JSON in Spanish with 3 options for outbound and 3 for return. Use the requested currency in the "precio" field and include a "moneda" field per option. Respond ONLY with valid JSON. Do NOT include booking URLs inside the JSON (solo datos del vuelo).
 
@@ -123,7 +126,7 @@ OPTIMIZATION ORDER:
 
         except Exception as e:
             print(f"Error using AI for flights, falling back to simulation: {e}")
-            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency)
+            return self._generar_vuelos_simulados(origen, destino, fecha_ida, fecha_vuelta, currency, num_personas)
 
     def _procesar_respuesta_vuelos(self, respuesta_texto):
         """Process AI response and extract flight JSON."""
@@ -140,9 +143,9 @@ OPTIMIZATION ORDER:
         except json.JSONDecodeError as e:
             raise Exception(f"Error parsing flight response: {str(e)}")
 
-    def _generar_vuelos_simulados(self, origen, destino, fecha_ida, fecha_vuelta, currency="USD"):
+    def _generar_vuelos_simulados(self, origen, destino, fecha_ida, fecha_vuelta, currency="USD", num_personas=1):
         """Generate simulated flight data as fallback."""
-        # Calculate realistic base price based on distance estimation
+        # Calculate realistic base price based on distance estimation (per person)
         base_precio = random.randint(200, 800)
         factor = 1.0 if currency == 'USD' else settings.USD_ARS_RATE
 
@@ -153,7 +156,7 @@ OPTIMIZATION ORDER:
             'hora_llegada': f"{random.randint(6, 22):02d}:{random.choice(['00', '15', '30', '45'])}",
             'duracion': f"{random.randint(2, 12)}h {random.randint(0, 59)}min",
             'escalas': random.randint(0, 1),
-            'precio': int(base_precio * factor),
+            'precio': int(base_precio * factor),  # precio por persona
             'moneda': currency,
             'clase': 'Economy'
         }
@@ -165,19 +168,19 @@ OPTIMIZATION ORDER:
             'hora_llegada': f"{random.randint(6, 22):02d}:{random.choice(['00', '15', '30', '45'])}",
             'duracion': f"{random.randint(2, 12)}h {random.randint(0, 59)}min",
             'escalas': random.randint(0, 1),
-            'precio': int((base_precio + random.randint(-50, 100)) * factor),
+            'precio': int((base_precio + random.randint(-50, 100)) * factor),  # precio por persona
             'moneda': currency,
             'clase': 'Economy'
         }
 
-        url_reserva = build_google_flights_search(origen, destino, fecha_ida, fecha_vuelta, currency, 1)
+        url_reserva = build_google_flights_search(origen, destino, fecha_ida, fecha_vuelta, currency, num_personas)
         vuelo_ida['url_reserva'] = url_reserva
         vuelo_vuelta['url_reserva'] = url_reserva
 
         return {
             'ida': vuelo_ida,
             'vuelta': vuelo_vuelta,
-            'precio_total': vuelo_ida['precio'] + vuelo_vuelta['precio']
+            'precio_total': (vuelo_ida['precio'] + vuelo_vuelta['precio']) * num_personas
         }
 
     def calcular_duracion_viaje(self, fecha_ida, fecha_vuelta):

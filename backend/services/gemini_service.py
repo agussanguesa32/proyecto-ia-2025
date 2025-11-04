@@ -138,6 +138,15 @@ INSTRUCCIONES CRÍTICAS:
 8. Especificar HORARIOS de apertura/cierre de atracciones
 9. El alojamiento debe ser ESPECÍFICO (nombre real del hotel/hostal)
 
+IMPORTANTE - CÁLCULO DE PRECIOS PARA {num_personas} PERSONA(S):
+- Los precios de ACTIVIDADES deben ser POR PERSONA (si la entrada cuesta $20, pon $20, NO $20 × {num_personas})
+- Los precios de COMIDAS deben ser POR PERSONA (precio de un plato promedio, NO el total de la mesa)
+- El precio de ALOJAMIENTO debe considerar {num_personas} persona(s):
+  * Si son 1-2 personas: habitación doble (precio por noche para la habitación)
+  * Si son 3-4 personas: 2 habitaciones o habitación familiar (precio total por noche)
+  * Si son 5+ personas: múltiples habitaciones (precio total por noche para todas las habitaciones necesarias)
+- El sistema calculará automáticamente los totales multiplicando por {num_personas} donde corresponda
+
 Genera un itinerario completo en formato JSON con la siguiente estructura:
 
 {{
@@ -151,9 +160,9 @@ Genera un itinerario completo en formato JSON con la siguiente estructura:
         "tipo": "Hotel/Hostal/Apartamento",
         "estrellas": [1-5, null si no aplica],
         "ubicacion": "Barrio o zona específica de {destino}",
-        "precio_por_noche": [precio realista según {budget_level}],
+        "precio_por_noche": [precio realista según {budget_level} para {num_personas} persona(s) - ver regla de habitaciones arriba],
         "noches": [total de noches],
-        "precio_total": [precio_por_noche * noches * num_personas],
+        "precio_total": [precio_por_noche * noches],
         "descripcion": "Descripción breve del alojamiento y sus características",
         "servicios": ["WiFi", "Desayuno", "etc"],
         "url_reserva": "https://www.booking.com/hotel/[código].html o URL similar REAL",
@@ -178,8 +187,8 @@ Genera un itinerario completo en formato JSON con la siguiente estructura:
                 {{
                     "hora": "16:45",
                     "actividad": "Traslado al hotel",
-                    "descripcion": "Medio de transporte según nivel de presupuesto",
-                    "precio_estimado": [precio según budget_level],
+                    "descripcion": "Medio de transporte según nivel de presupuesto para {num_personas} persona(s)",
+                    "precio_estimado": [precio POR PERSONA según budget_level - el sistema multiplicará por {num_personas}],
                     "duracion": "30-60 min",
                     "url_info": null,
                     "url_maps": null,
@@ -190,13 +199,13 @@ Genera un itinerario completo en formato JSON con la siguiente estructura:
                 {{
                     "tipo": "cena",
                     "restaurante": "Nombre REAL del restaurante",
-                    "precio_estimado": [precio realista según {budget_level}],
+                    "precio_estimado": [precio POR PERSONA realista según {budget_level} - NO multipliques por {num_personas}],
                     "descripcion": "Tipo de comida y especialidades",
                     "url_maps": "https://www.google.com/maps/place/[restaurante] URL REAL",
                     "url_reserva": "URL de OpenTable, sitio oficial, o null"
                 }}
             ],
-            "presupuesto_dia": [suma SOLO de actividades y comidas del día, SIN incluir vuelo]
+            "presupuesto_dia": [suma de (precio_estimado × {num_personas}) de todas las actividades y comidas del día, SIN incluir vuelo]
         }}
     ],
     "recomendaciones": {{
@@ -219,13 +228,13 @@ Genera un itinerario completo en formato JSON con la siguiente estructura:
         ]
     }},
     "presupuesto_detallado": {{
-        "vuelos_total": {vuelos_info['ida']['precio'] + vuelos_info['vuelta']['precio']},
-        "alojamiento_estimado": [precio_total del alojamiento * num_personas],
-        "actividades_total": [suma REALISTA de todas las actividades pagas],
-        "comidas_total": [suma REALISTA de todas las comidas],
-        "transporte_local": [estimado REALISTA de transporte según {budget_level}],
-        "total_por_persona": [suma total dividido por num_personas],
-        "total_general": [suma total para {num_personas} persona(s)]
+        "vuelos_total": {vuelos_info['ida']['precio'] + vuelos_info['vuelta']['precio']} (ya multiplicado por {num_personas} personas),
+        "alojamiento_estimado": [precio_total del alojamiento - ya incluye todas las habitaciones necesarias para {num_personas} personas],
+        "actividades_total": [suma de precio_estimado de todas las actividades × {num_personas}],
+        "comidas_total": [suma de precio_estimado de todas las comidas × {num_personas}],
+        "transporte_local": [estimado de transporte por día × días × {num_personas} según {budget_level}],
+        "total_por_persona": [suma total dividido por {num_personas}],
+        "total_general": [suma de vuelos_total + alojamiento_estimado + actividades_total + comidas_total + transporte_local]
     }}
 }}
 
@@ -494,8 +503,16 @@ Respond ONLY with valid JSON. Output in Spanish. Use currency {currency} for pri
 
 Context:
 - Destination: {destino}
+- Travelers: {num_personas} person(s)
 - Budget level: {budget_level}
 - Currency: {currency}
+
+IMPORTANT - Accommodation pricing for {num_personas} person(s):
+- If 1-2 people: double room (price per night for the room)
+- If 3-4 people: 2 rooms or family room (total price per night for all rooms)
+- If 5+ people: multiple rooms (total price per night for all rooms needed)
+- The "precio_por_noche" should be the TOTAL per night for all necessary rooms
+- Calculate "precio_total" as: precio_por_noche × noches (do NOT multiply by num_personas again)
 """
         text = self._call_model(prompt)
         alojamiento = self._procesar_respuesta(text)
@@ -504,7 +521,8 @@ Context:
             if alojamiento.get("precio_total", 0) in (0, None):
                 precio_noche = float(alojamiento.get("precio_por_noche", 0) or 0)
                 noches = int(alojamiento.get("noches", 0) or 0)
-                alojamiento["precio_total"] = round(precio_noche * noches * num_personas, 2)
+                # precio_por_noche ya incluye todas las habitaciones necesarias
+                alojamiento["precio_total"] = round(precio_noche * noches, 2)
         except Exception:
             pass
         return alojamiento
@@ -547,7 +565,7 @@ Context:
         dias_por_fecha: Dict[str, Dict[str, Any]] = {}
         for d in resultado:
             if "presupuesto_dia" not in d or d.get("presupuesto_dia") in (None, 0):
-                d["presupuesto_dia"] = self._sumar_presupuesto_dia(d)
+                d["presupuesto_dia"] = self._sumar_presupuesto_dia(d, num_personas)
             if d.get("fecha"):
                 dias_por_fecha[d["fecha"]] = d
         ordenadas = [dias_por_fecha[f] for f in sorted(dias_por_fecha.keys())]
@@ -586,7 +604,15 @@ Context:
 - Travelers: {num_personas}
 - Budget level: {budget_level}
 - Lodging area: {alojamiento.get('ubicacion', '')}
-Rules: Generate EXACTLY one entry per listed date (no duplicates, no missing days) using the day number provided above. Activities must be diverse and geographically grouped. Provide realistic, current-season prices for the destination {destino} in {currency}; avoid outliers; set 0 only if the item is free. For meals, use price ranges consistent with the budget level {budget_level}. Provide real URLs when possible (no reservation links). Respond only with valid JSON in Spanish.
+
+CRITICAL - Pricing rules for {num_personas} person(s):
+- Activity "precio_estimado": price PER PERSON (if entry is $20, put 20, NOT 20 × {num_personas})
+- Meal "precio_estimado": price PER PERSON (average dish price, NOT the total table bill)
+- Day budget "presupuesto_dia": sum of (each activity price × {num_personas}) + (each meal price × {num_personas})
+- The system will automatically calculate daily budget, but you can provide it if you want
+- Set precio_estimado to 0 ONLY if the activity/meal is genuinely free
+
+Rules: Generate EXACTLY one entry per listed date (no duplicates, no missing days) using the day number provided above. Activities must be diverse and geographically grouped. Provide realistic, current-season prices for the destination {destino} in {currency}; avoid outliers. For meals, use price ranges consistent with the budget level {budget_level}. Provide real URLs when possible (no reservation links). Respond only with valid JSON in Spanish.
 """
 
     def _normalizar_alojamiento_urls(self, alojamiento: Dict[str, Any], destino: str, fecha_checkin: str, fecha_checkout: str, adultos: int) -> Dict[str, Any]:
@@ -615,19 +641,26 @@ Rules: Generate EXACTLY one entry per listed date (no duplicates, no missing day
 
     def _calcular_presupuesto(self, vuelos_info: Dict[str, Any], alojamiento: Dict[str, Any], dias: List[Dict[str, Any]],
                               num_personas: int, budget_level: str) -> Dict[str, Any]:
+        # Vuelos: ya vienen multiplicados por num_personas del servicio de vuelos
         vuelos_total = float(vuelos_info['ida']['precio'] + vuelos_info['vuelta']['precio'])
+
+        # Alojamiento: ya incluye todas las habitaciones necesarias
         alojamiento_estimado = float(alojamiento.get('precio_total', 0) or 0)
+
+        # Actividades y comidas: precios son POR PERSONA, debemos multiplicar
         actividades_total = 0.0
         comidas_total = 0.0
         for d in dias:
             for a in d.get('actividades', []):
                 try:
-                    actividades_total += float(a.get('precio_estimado', 0) or 0)
+                    precio_por_persona = float(a.get('precio_estimado', 0) or 0)
+                    actividades_total += precio_por_persona * num_personas
                 except Exception:
                     pass
             for c in d.get('comidas_recomendadas', []):
                 try:
-                    comidas_total += float(c.get('precio_estimado', 0) or 0)
+                    precio_por_persona = float(c.get('precio_estimado', 0) or 0)
+                    comidas_total += precio_por_persona * num_personas
                 except Exception:
                     pass
 
@@ -653,16 +686,19 @@ Rules: Generate EXACTLY one entry per listed date (no duplicates, no missing day
             "total_general": total_general,
         }
 
-    def _sumar_presupuesto_dia(self, d: Dict[str, Any]) -> float:
+    def _sumar_presupuesto_dia(self, d: Dict[str, Any], num_personas: int = 1) -> float:
+        """Calcula el presupuesto del día multiplicando por el número de personas."""
         total = 0.0
         for a in d.get('actividades', []):
             try:
-                total += float(a.get('precio_estimado', 0) or 0)
+                precio_por_persona = float(a.get('precio_estimado', 0) or 0)
+                total += precio_por_persona * num_personas
             except Exception:
                 pass
         for c in d.get('comidas_recomendadas', []):
             try:
-                total += float(c.get('precio_estimado', 0) or 0)
+                precio_por_persona = float(c.get('precio_estimado', 0) or 0)
+                total += precio_por_persona * num_personas
             except Exception:
                 pass
         return round(total, 2)
