@@ -25,35 +25,35 @@ export function LoadingState({ jobId, onComplete, onError }: Props) {
   const [steps, setSteps] = useState<LoadingStep[]>([
     {
       id: 1,
-      icon: <Plane className="h-6 w-6" />,
+      icon: <Plane className="h-4 w-4" />,
       text: "Buscando vuelos",
       subtext: "Comparando aerolíneas y horarios...",
       status: 'active'
     },
     {
       id: 2,
-      icon: <Hotel className="h-6 w-6" />,
+      icon: <Hotel className="h-4 w-4" />,
       text: "Seleccionando alojamiento",
       subtext: "Encontrando el mejor hotel para tu presupuesto...",
       status: 'pending'
     },
     {
       id: 3,
-      icon: <Calendar className="h-6 w-6" />,
+      icon: <Calendar className="h-4 w-4" />,
       text: "Generando itinerario",
-      subtext: "IA organizando actividades día a día...",
+      subtext: "Organizando actividades día a día...",
       status: 'pending'
     },
     {
       id: 4,
-      icon: <MapPin className="h-6 w-6" />,
+      icon: <MapPin className="h-4 w-4" />,
       text: "Optimizando rutas",
       subtext: "Agrupando lugares por proximidad...",
       status: 'pending'
     },
     {
       id: 5,
-      icon: <DollarSign className="h-6 w-6" />,
+      icon: <DollarSign className="h-4 w-4" />,
       text: "Calculando presupuesto",
       subtext: "Desglosando todos los costos...",
       status: 'pending'
@@ -146,9 +146,9 @@ export function LoadingState({ jobId, onComplete, onError }: Props) {
   }, [jobId, steps.length]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
+    <div className="w-full max-w-4xl mx-auto space-y-6 animate-in fade-in duration-700">
       {/* Main Card */}
-      <Card className="border-2 border-primary/30 overflow-hidden relative shadow-[0_0_60px_-20px_rgba(59,130,246,0.5)]">
+      <Card className="border-2 border-primary/30 overflow-hidden relative shadow-[0_0_40px_-15px_rgba(59,130,246,0.5)]">
         {/* Animated background gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5 animate-pulse" />
         <div className="absolute -inset-1 bg-[conic-gradient(from_0deg,rgba(59,130,246,0.2),rgba(168,85,247,0.2),rgba(59,130,246,0.2))] blur-2xl opacity-40 animate-spin" style={{ animationDuration: '10s' }} />
@@ -165,62 +165,53 @@ export function LoadingState({ jobId, onComplete, onError }: Props) {
           </div>
         </div>
 
-        <CardContent className="p-12 relative z-10">
-          <div className="flex flex-col items-center justify-center space-y-8">
+        <CardContent className="p-8 relative z-10">
+          <div className="flex flex-col items-center justify-center space-y-6">
             {/* Animated central icon */}
             <div className="relative">
               {/* Outer rotating ring */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-32 w-32 rounded-full border-4 border-primary/20 border-t-primary animate-spin"
+                <div className="h-20 w-20 rounded-full border-3 border-primary/20 border-t-primary animate-spin"
                      style={{ animationDuration: '3s' }} />
               </div>
 
               {/* Middle pulsing ring */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-24 w-24 rounded-full border-2 border-purple-500/30 animate-ping"
+                <div className="h-16 w-16 rounded-full border-2 border-purple-500/30 animate-ping"
                      style={{ animationDuration: '2s' }} />
               </div>
 
               {/* Central icon */}
-              <div className="relative h-32 w-32 flex items-center justify-center">
-                <div className="p-6 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 backdrop-blur-sm">
-                  <Sparkles className="h-12 w-12 text-primary animate-pulse" />
+              <div className="relative h-20 w-20 flex items-center justify-center">
+                <div className="p-4 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 backdrop-blur-sm">
+                  <Sparkles className="h-7 w-7 text-primary animate-pulse" />
                 </div>
               </div>
             </div>
 
             {/* Main title with SplitText */}
-            <div className="text-center space-y-3">
+            <div className="text-center space-y-2">
               <SplitText
                 text="Creando tu viaje perfecto"
                 tag="h2"
                 splitType="words"
                 delay={100}
                 duration={0.8}
-                className="text-4xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent"
-                threshold={0}
-              />
-              <SplitText
-                text="Nuestro modelo de IA está trabajando en cada detalle..."
-                tag="p"
-                splitType="chars"
-                delay={30}
-                duration={0.5}
-                className="text-muted-foreground text-lg"
+                className="text-2xl font-bold bg-gradient-to-r from-primary via-purple-500 to-blue-500 bg-clip-text text-transparent"
                 threshold={0}
               />
             </div>
 
             {/* Progress percentage */}
             <div className="text-center">
-              <div className="text-5xl font-bold text-primary tabular-nums">
+              <div className="text-3xl font-bold text-primary tabular-nums">
                 {Math.round(progress)}%
               </div>
-              <p className="text-sm text-muted-foreground mt-1">Completado</p>
+              <p className="text-xs text-muted-foreground mt-1">Completado</p>
             </div>
 
             {/* Loading steps */}
-            <div className="w-full max-w-2xl space-y-3 pt-4">
+            <div className="w-full max-w-xl space-y-2 pt-2">
               {steps.map((step, index) => (
                 <LoadingStepItem
                   key={step.id}
@@ -228,24 +219,6 @@ export function LoadingState({ jobId, onComplete, onError }: Props) {
                   index={index}
                 />
               ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Fun facts card */}
-      <Card className="border-2 border-muted">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 text-primary">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-medium mb-1">💡 ¿Sabías que?</p>
-              <p className="text-sm text-muted-foreground">
-                Nuestro modelo de IA analiza miles de datos para crear el itinerario perfecto: precios históricos,
-                reseñas de viajeros, distancias, horarios y tu presupuesto seleccionado.
-              </p>
             </div>
           </div>
         </CardContent>
@@ -279,16 +252,16 @@ function LoadingStepItem({ step, index }: { step: LoadingStep; index: number }) 
 
   return (
     <div
-      className={`flex items-center gap-4 p-4 rounded-xl border-2 transition-all duration-500 ${getStatusStyles()}`}
+      className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-500 ${getStatusStyles()}`}
       style={{
         animationDelay: `${index * 100}ms`,
-        transform: step.status === 'active' ? 'scale(1.02)' : 'scale(1)'
+        transform: step.status === 'active' ? 'scale(1.01)' : 'scale(1)'
       }}
     >
       {/* Icon */}
-      <div className={`flex-shrink-0 p-3 rounded-xl transition-all duration-500 ${getIconStyles()}`}>
+      <div className={`flex-shrink-0 p-2 rounded-lg transition-all duration-500 ${getIconStyles()}`}>
         {step.status === 'completed' ? (
-          <Check className="h-6 w-6" />
+          <Check className="h-4 w-4" />
         ) : (
           step.icon
         )}
@@ -296,14 +269,14 @@ function LoadingStepItem({ step, index }: { step: LoadingStep; index: number }) 
 
       {/* Text content */}
       <div className="flex-1 min-w-0">
-        <p className={`font-semibold transition-colors ${
+        <p className={`text-sm font-semibold transition-colors ${
           step.status === 'active' ? 'text-primary' :
           step.status === 'completed' ? 'text-foreground' :
           'text-muted-foreground'
         }`}>
           {step.text}
         </p>
-        <p className={`text-sm transition-all duration-300 ${
+        <p className={`text-xs transition-all duration-300 ${
           step.status === 'active'
             ? 'text-muted-foreground opacity-100'
             : 'opacity-0 h-0 overflow-hidden'
@@ -316,14 +289,14 @@ function LoadingStepItem({ step, index }: { step: LoadingStep; index: number }) 
       <div className="flex-shrink-0">
         {step.status === 'active' && (
           <div className="flex gap-1">
-            <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
-            <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
-            <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
         )}
         {step.status === 'completed' && (
-          <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
-            <Check className="h-4 w-4 text-primary" />
+          <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center">
+            <Check className="h-3 w-3 text-primary" />
           </div>
         )}
       </div>
