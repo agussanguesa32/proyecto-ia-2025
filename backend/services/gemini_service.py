@@ -25,7 +25,7 @@ class GeminiService:
         self.client = genai.Client(api_key=settings.GEMINI_API_KEY)
         self.model_name = settings.GEMINI_MODEL
 
-    def generar_itinerario(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level="intermedio", progress_cb=None, currency: str = "USD"):
+    def generar_itinerario(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level="intermedio", progress_cb=None, currency: str = "USD", preferencias: str = None):
         """
         Generate a detailed travel itinerary using Gemini AI.
 
@@ -45,14 +45,14 @@ class GeminiService:
         if getattr(settings, 'GEMINI_CHUNKED', True):
             try:
                 return self._generar_itinerario_chunked(
-                    origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level, progress_cb, currency
+                    origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level, progress_cb, currency, preferencias
                 )
             except Exception as e:
                 raise Exception(f"Error generating itinerary (chunked): {str(e)}")
 
         # Modo monolítico (compatibilidad)
         prompt = self._crear_prompt_itinerario(
-            origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level
+            origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level, preferencias
         )
 
         try:
@@ -61,28 +61,37 @@ class GeminiService:
         except Exception as e:
             raise Exception(f"Error generating itinerary: {str(e)}")
 
-    def _crear_prompt_itinerario(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level="intermedio"):
+    def _crear_prompt_itinerario(self, origen, destino, fecha_ida, fecha_vuelta, num_personas, vuelos_info, budget_level="intermedio", preferencias=None):
         """Create the prompt for itinerary generation."""
 
-        # Budget level descriptions
+        # Budget level descriptions with strict star ratings
         budget_descriptions = {
             "economico": {
-                "alojamiento": "hostales, albergues o hoteles económicos 1-2 estrellas",
-                "comidas": "restaurantes locales económicos, mercados, comida callejera",
-                "actividades": "priorizando actividades gratuitas o de bajo costo, museos en días gratuitos",
-                "transporte": "transporte público, caminar"
+                "alojamiento": "hostales, albergues o hoteles MÁXIMO 2 estrellas (NO más de 2 estrellas)",
+                "alojamiento_precio": "$15-35 por noche",
+                "comidas": "restaurantes locales económicos, mercados, comedores populares, comida callejera auténtica",
+                "comidas_precio": "$3-12 por comida",
+                "actividades": "priorizando actividades GRATUITAS (parques, playas públicas, miradores), museos en días gratuitos, caminatas autoguiadas",
+                "actividades_precio": "$0-15 por actividad",
+                "transporte": "SOLO transporte público (bus, metro, colectivo), caminar"
             },
             "intermedio": {
-                "alojamiento": "hoteles 3 estrellas con buena ubicación",
-                "comidas": "restaurantes mid-range, mezcla de locales y turísticos",
-                "actividades": "balance entre actividades gratuitas y pagas, tours organizados",
-                "transporte": "transporte público y ocasionalmente taxi/uber"
+                "alojamiento": "hoteles MÁXIMO 3 estrellas con buena ubicación céntrica (NO 4 estrellas, SOLO hasta 3)",
+                "alojamiento_precio": "$50-100 por noche",
+                "comidas": "restaurantes mid-range, mezcla de locales y turísticos, cadenas reconocidas",
+                "comidas_precio": "$15-35 por comida",
+                "actividades": "balance entre actividades gratuitas y pagas, tours organizados en grupo, entradas a atracciones principales",
+                "actividades_precio": "$10-40 por actividad",
+                "transporte": "transporte público principalmente, ocasionalmente taxi/uber para distancias largas"
             },
             "costoso": {
-                "alojamiento": "hoteles 4-5 estrellas de lujo o boutique",
-                "comidas": "restaurantes gourmet, establecimientos con estrellas Michelin",
-                "actividades": "experiencias premium, tours privados, actividades exclusivas",
-                "transporte": "taxis, uber, transfers privados"
+                "alojamiento": "hoteles 4-5 estrellas de lujo, boutique o cadenas premium reconocidas",
+                "alojamiento_precio": "$150-350+ por noche",
+                "comidas": "restaurantes gourmet, fine dining, establecimientos con reconocimiento internacional o estrellas Michelin",
+                "comidas_precio": "$50-120+ por comida",
+                "actividades": "experiencias premium y exclusivas, tours privados con guía, acceso VIP, actividades únicas y memorables",
+                "actividades_precio": "$60-200+ por actividad",
+                "transporte": "taxis, uber, transfers privados, servicio de chofer"
             }
         }
 
@@ -122,21 +131,64 @@ VUELOS SELECCIONADOS:
 {vuelo_vuelta_info}
 
 REQUISITOS DE PRESUPUESTO ({budget_level.upper()}):
-- Alojamiento: {budget_info['alojamiento']}
-- Comidas: {budget_info['comidas']}
-- Actividades: {budget_info['actividades']}
+- Alojamiento: {budget_info['alojamiento']} → Rango de precio: {budget_info['alojamiento_precio']}
+- Comidas: {budget_info['comidas']} → Rango de precio: {budget_info['comidas_precio']}
+- Actividades: {budget_info['actividades']} → Rango de precio: {budget_info['actividades_precio']}
 - Transporte: {budget_info['transporte']}
 
-INSTRUCCIONES CRÍTICAS:
-1. Todos los precios deben ser REALISTAS y ajustados al nivel de presupuesto {budget_level}
-2. INCLUIR URLs reales y funcionales para reservas (Booking.com, Expedia, Google Hotels, sitios oficiales)
-3. INCLUIR URLs de Google Maps para cada ubicación específica
-4. El día 1 NO debe incluir el precio del vuelo en el presupuesto diario (ya está separado)
-5. El último día debe dejar SUFICIENTE tiempo para llegar al aeropuerto (mínimo 3 horas antes del vuelo internacional)
-6. Organizar las actividades por PROXIMIDAD GEOGRÁFICA para evitar desplazamientos innecesarios
-7. Incluir información de TRANSPORTE entre actividades con tiempos reales
-8. Especificar HORARIOS de apertura/cierre de atracciones
-9. El alojamiento debe ser ESPECÍFICO (nombre real del hotel/hostal)
+{f'''PREFERENCIAS DEL USUARIO:
+{preferencias}
+
+IMPORTANTE: Debes cumplir con TODAS las preferencias del usuario al generar el itinerario. Si el usuario indica restricciones dietéticas, tipos de actividades específicas, limitaciones físicas, o cualquier otra preferencia, el itinerario debe reflejar completamente estas necesidades.
+''' if preferencias else ''}
+INSTRUCCIONES CRÍTICAS - LÉELAS CUIDADOSAMENTE:
+
+1. VALIDACIÓN DE ESTRELLAS DEL HOTEL (CRÍTICO):
+   - Económico: MÁXIMO 2 estrellas (1★ o 2★ solamente, NO 3★)
+   - Intermedio: MÁXIMO 3 estrellas (1★, 2★ o 3★ solamente, NUNCA 4★)
+   - Costoso: 4★ o 5★ solamente
+   VERIFICA DOS VECES que las estrellas cumplan con el nivel de presupuesto.
+
+2. PRECIOS REALISTAS Y DENTRO DEL RANGO:
+   - Usa los rangos de precio especificados arriba para cada categoría
+   - NO inventes precios fuera del rango del nivel de presupuesto
+   - Los precios deben reflejar el mercado actual de {destino}
+   - Si un destino es más caro/barato, ajusta dentro del rango pero mantén la coherencia
+
+3. ALOJAMIENTO ESPECÍFICO Y REAL:
+   - DEBE ser un hotel/hostal REAL que exista en {destino}
+   - Incluir el NOMBRE COMPLETO del establecimiento
+   - Verificar que el tipo y estrellas coincidan con el presupuesto
+   - Incluir servicios reales que ese tipo de alojamiento ofrecería
+
+4. ACTIVIDADES POR PROXIMIDAD GEOGRÁFICA:
+   - Agrupar actividades del mismo día por ZONA/BARRIO
+   - Evitar cruzar la ciudad múltiples veces en un día
+   - Incluir tiempos de traslado realistas entre ubicaciones
+   - Orden lógico: mañana → mediodía → tarde → noche
+
+5. HORARIOS Y TIEMPOS REALISTAS:
+   - Especificar horarios de apertura/cierre de atracciones
+   - Duraciones realistas para cada actividad
+   - Tiempo para comer (mínimo 1-1.5 horas)
+   - NO sobrecargar el itinerario (máximo 3-4 actividades principales por día)
+
+6. TRANSPORTE SEGÚN PRESUPUESTO:
+   - Económico: SOLO transporte público (bus, metro), incluir rutas específicas
+   - Intermedio: mayormente transporte público, taxi/uber solo para casos específicos
+   - Costoso: taxis, uber, servicios privados
+
+7. URLS FUNCIONALES Y REALES:
+   - Booking.com, Google Hotels, Expedia para hoteles
+   - Google Maps para todas las ubicaciones
+   - Sitios oficiales de atracciones cuando sea posible
+   - NO inventar URLs, usar formatos estándar
+
+8. DÍA 1 y ÚLTIMO DÍA:
+   - Día 1: NO incluir precio de vuelo en presupuesto diario
+   - Día 1: considerar hora de llegada, tiempo de check-in, descanso si es vuelo largo
+   - Último día: mínimo 3 horas antes de vuelo internacional
+   - Último día: considerar check-out del hotel (11:00-12:00)
 
 IMPORTANTE - CÁLCULO DE PRECIOS PARA {num_personas} PERSONA(S):
 - Los precios de ACTIVIDADES deben ser POR PERSONA (si la entrada cuesta $20, pon $20, NO $20 × {num_personas})
@@ -389,7 +441,7 @@ REQUISITOS CRÍTICOS ADICIONALES:
 
     # =============== Modo chunked ===============
     def _generar_itinerario_chunked(self, origen: str, destino: str, fecha_ida: str, fecha_vuelta: str,
-                                    num_personas: int, vuelos_info: Dict[str, Any], budget_level: str, progress_cb=None, currency: str = "USD") -> Dict[str, Any]:
+                                    num_personas: int, vuelos_info: Dict[str, Any], budget_level: str, progress_cb=None, currency: str = "USD", preferencias: str = None) -> Dict[str, Any]:
         """Genera el itinerario en varias llamadas: resumen+recomendaciones, alojamiento, días por lote, y presupuesto."""
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -412,7 +464,7 @@ REQUISITOS CRÍTICOS ADICIONALES:
                 progress_cb(30, "Alojamiento seleccionado")
 
         dias = self._generar_itinerario_diario(
-            destino, fecha_ida, fecha_vuelta, num_personas, budget_level, alojamiento, progress_cb, max_workers, currency
+            destino, fecha_ida, fecha_vuelta, num_personas, budget_level, alojamiento, progress_cb, max_workers, currency, preferencias
         )
 
         presupuesto_detallado = self._calcular_presupuesto(
@@ -485,6 +537,19 @@ Rules: Do not leave empty lists. Provide concise, practical tips.
         return rec
 
     def _generar_alojamiento(self, destino: str, fecha_ida: str, fecha_vuelta: str, num_personas: int, budget_level: str, currency: str = "USD"):
+        # Strict star rating rules
+        star_rules = {
+            "economico": "MÁXIMO 2 estrellas (1 o 2 SOLAMENTE, NO 3). Hostales y albergues también válidos.",
+            "intermedio": "MÁXIMO 3 estrellas (1, 2 o 3 SOLAMENTE, NUNCA 4). Hoteles céntricos y bien ubicados.",
+            "costoso": "SOLO 4 o 5 estrellas. Hoteles de lujo, boutique o cadenas premium reconocidas."
+        }
+
+        price_ranges = {
+            "economico": "$15-35 per night",
+            "intermedio": "$50-100 per night",
+            "costoso": "$150-350+ per night"
+        }
+
         prompt = f"""
 Respond ONLY with valid JSON. Output in Spanish. Use currency {currency} for price fields.
 {{
@@ -507,12 +572,29 @@ Context:
 - Budget level: {budget_level}
 - Currency: {currency}
 
+CRITICAL - STAR RATING VALIDATION FOR {budget_level.upper()}:
+{star_rules[budget_level]}
+Expected price range: {price_ranges[budget_level]}
+
+IMPORTANT - The hotel MUST be a REAL establishment that exists in {destino}:
+- Use the FULL NAME of a real hotel/hostel
+- Verify the star rating matches the budget level
+- Include real services that type of accommodation would offer
+- Provide accurate location (specific neighborhood/area)
+
 IMPORTANT - Accommodation pricing for {num_personas} person(s):
 - If 1-2 people: double room (price per night for the room)
 - If 3-4 people: 2 rooms or family room (total price per night for all rooms)
 - If 5+ people: multiple rooms (total price per night for all rooms needed)
 - The "precio_por_noche" should be the TOTAL per night for all necessary rooms
 - Calculate "precio_total" as: precio_por_noche × noches (do NOT multiply by num_personas again)
+- Ensure prices are realistic for {destino} and within the expected range
+
+DOUBLE CHECK before responding:
+✓ Star rating is correct for {budget_level}?
+✓ Hotel name is real and specific?
+✓ Price is within the expected range?
+✓ Services match the star rating?
 """
         text = self._call_model(prompt)
         alojamiento = self._procesar_respuesta(text)
@@ -528,7 +610,7 @@ IMPORTANT - Accommodation pricing for {num_personas} person(s):
         return alojamiento
 
     def _generar_itinerario_diario(self, destino: str, fecha_ida: str, fecha_vuelta: str, num_personas: int,
-                                   budget_level: str, alojamiento: Dict[str, Any], progress_cb=None, max_workers: int = 3, currency: str = "USD") -> List[Dict[str, Any]]:
+                                   budget_level: str, alojamiento: Dict[str, Any], progress_cb=None, max_workers: int = 3, currency: str = "USD", preferencias: str = None) -> List[Dict[str, Any]]:
         from concurrent.futures import ThreadPoolExecutor, as_completed
         fechas = self._rango_fechas(fecha_ida, fecha_vuelta)
         dias_por_llamada = max(1, int(getattr(settings, 'GEMINI_DAYS_PER_CALL', 2)))
@@ -540,7 +622,7 @@ IMPORTANT - Accommodation pricing for {num_personas} person(s):
             progress_cb(35, f"Generando {total_lotes} lote(s) de días")
 
         def procesar_lote(lote):
-            prompt = self._prompt_itinerario_lote(destino, lote, num_personas, budget_level, alojamiento, fecha_ida, currency)
+            prompt = self._prompt_itinerario_lote(destino, lote, num_personas, budget_level, alojamiento, fecha_ida, currency, preferencias)
             text = self._call_model(prompt)
             data = self._procesar_respuesta(text)
             dias_local = data.get("itinerario_diario", data)
@@ -574,7 +656,7 @@ IMPORTANT - Accommodation pricing for {num_personas} person(s):
         return ordenadas
 
     def _prompt_itinerario_lote(self, destino: str, lote_fechas: List[str], num_personas: int, budget_level: str,
-                                 alojamiento: Dict[str, Any], fecha_inicio: str, currency: str = "USD") -> str:
+                                 alojamiento: Dict[str, Any], fecha_inicio: str, currency: str = "USD", preferencias: str = None) -> str:
         base = datetime.strptime(fecha_inicio, "%Y-%m-%d").date()
         mapping = []
         for f in lote_fechas:
@@ -604,7 +686,10 @@ Context:
 - Travelers: {num_personas}
 - Budget level: {budget_level}
 - Lodging area: {alojamiento.get('ubicacion', '')}
+{f'- User preferences: {preferencias}' if preferencias else ''}
 
+{f'''IMPORTANT: Respect ALL user preferences when generating activities and meals. If the user specifies dietary restrictions, activity types, physical limitations, or any other preferences, the itinerary MUST fully reflect these requirements.
+''' if preferencias else ''}
 CRITICAL - Pricing rules for {num_personas} person(s):
 - Activity "precio_estimado": price PER PERSON (if entry is $20, put 20, NOT 20 × {num_personas})
 - Meal "precio_estimado": price PER PERSON (average dish price, NOT the total table bill)
@@ -612,7 +697,38 @@ CRITICAL - Pricing rules for {num_personas} person(s):
 - The system will automatically calculate daily budget, but you can provide it if you want
 - Set precio_estimado to 0 ONLY if the activity/meal is genuinely free
 
-Rules: Generate EXACTLY one entry per listed date (no duplicates, no missing days) using the day number provided above. Activities must be diverse and geographically grouped. Provide realistic, current-season prices for the destination {destino} in {currency}; avoid outliers. For meals, use price ranges consistent with the budget level {budget_level}. Provide real URLs when possible (no reservation links). Respond only with valid JSON in Spanish.
+CRITICAL RULES - Follow these strictly:
+1. GENERATE EXACTLY ONE ENTRY PER DATE listed above (no duplicates, no missing days)
+2. Use the EXACT day numbers provided above (dia: 1, 2, 3, etc.)
+
+ACTIVITY AND MEAL GUIDELINES:
+- Activities must be GEOGRAPHICALLY GROUPED by neighborhood/zone
+- Maximum 3-4 main activities per day (don't overcrowd the schedule)
+- Include realistic durations and opening hours for attractions
+- Order activities logically: morning → midday → afternoon → evening
+- Leave time for meals (1-1.5 hours each)
+- Include specific transport information between locations
+
+PRICING RULES for {budget_level.upper()} budget:
+- Económico: Activities $0-15, Meals $3-12 (prioritize FREE activities)
+- Intermedio: Activities $10-40, Meals $15-35
+- Costoso: Activities $60-200+, Meals $50-120+
+Prices must be realistic for {destino} and consistent with the budget level.
+
+MEAL RECOMMENDATIONS:
+- Include REAL restaurant names that exist in {destino}
+- Vary meal types: local cuisine, international, street food (according to budget)
+- Specify the TYPE of cuisine/specialty of each restaurant
+- Prices are PER PERSON (not total for the group)
+
+QUALITY CONTROL - Check before generating:
+✓ All dates from the list above are included?
+✓ Activities are grouped by geographical area?
+✓ Prices match the budget level?
+✓ Schedule is realistic and not overcrowded?
+✓ Restaurants are varied and match budget level?
+
+Respond only with valid JSON in Spanish.
 """
 
     def _normalizar_alojamiento_urls(self, alojamiento: Dict[str, Any], destino: str, fecha_checkin: str, fecha_checkout: str, adultos: int) -> Dict[str, Any]:

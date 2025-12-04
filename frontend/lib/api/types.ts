@@ -12,6 +12,7 @@ export interface ItineraryRequest {
   num_personas: number;
   budget_level: BudgetLevel;
   currency: 'USD' | 'ARS';
+  preferencias?: string;
 }
 
 export interface VueloInfo {
@@ -133,4 +134,55 @@ export interface JobProgressResponse {
   progress: number; // 0-100
   step: string;
   error?: string | null;
+}
+
+// ==================== Saved Itineraries Types ====================
+
+export interface SaveItineraryRequest {
+  itinerary_data: ItineraryResponse;
+  title?: string;
+}
+
+export interface ItineraryPreview {
+  destino?: string;
+  fecha_ida?: string;
+  fecha_vuelta?: string;
+  num_personas?: number;
+  budget_level?: string;
+  presupuesto_total?: number;
+}
+
+export interface SavedItineraryMetadata {
+  id: string;
+  title: string;
+  saved_at: string;
+  preview: ItineraryPreview;
+}
+
+export interface SavedItineraryFull {
+  id: string;
+  title: string;
+  saved_at: string;
+  data: ItineraryResponse;
+}
+
+export interface SaveItineraryResponse {
+  success: boolean;
+  message: string;
+  itinerary: SavedItineraryMetadata;
+}
+
+export interface ListItinerariesResponse {
+  success: boolean;
+  count: number;
+  itineraries: SavedItineraryMetadata[];
+}
+
+export interface DeleteItineraryResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface UpdateTitleRequest {
+  title: string;
 }

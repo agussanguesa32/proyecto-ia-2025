@@ -1,0 +1,630 @@
+[
+  {
+    "id": "0937c970-72dc-43e4-862d-5b437a97f7ac",
+    "title": "Viaje a Sao Paulo, Brasil - 2026-01-10",
+    "saved_at": "2025-12-04T18:27:50.613657",
+    "data": {
+      "success": true,
+      "message": "Itinerary generated successfully",
+      "data": {
+        "origen": "Cordoba, Argentina",
+        "destino": "Sao Paulo, Brasil",
+        "fecha_ida": "2026-01-10",
+        "fecha_vuelta": "2026-01-17",
+        "num_personas": 1,
+        "budget_level": "intermedio",
+        "currency": "USD"
+      },
+      "vuelos": {
+        "ida": {
+          "aerolinea": "LATAM Airlines",
+          "numero_vuelo": "LA2403",
+          "hora_salida": "07:20",
+          "hora_llegada": "14:55",
+          "duracion": "7h 35min",
+          "escalas": 1,
+          "precio": 210,
+          "clase": "Economy",
+          "url_reserva": "https://www.google.com/travel/flights?hl=es&q=vuelos+de+Cordoba%2C+Argentina+a+Sao+Paulo%2C+Brasil+2026-01-10+2026-01-17+USD"
+        },
+        "vuelta": {
+          "aerolinea": "GOL Linhas Aéreas",
+          "numero_vuelo": "G37414",
+          "hora_salida": "06:30",
+          "hora_llegada": "13:50",
+          "duracion": "7h 20min",
+          "escalas": 1,
+          "precio": 225,
+          "clase": "Economy",
+          "url_reserva": "https://www.google.com/travel/flights?hl=es&q=vuelos+de+Cordoba%2C+Argentina+a+Sao+Paulo%2C+Brasil+2026-01-10+2026-01-17+USD"
+        },
+        "precio_total": 435
+      },
+      "itinerario": {
+        "resumen": {
+          "destino": "Sao Paulo, Brasil",
+          "duracion_dias": 8,
+          "presupuesto_total_estimado": 1649
+        },
+        "alojamiento": {
+          "nombre": "Hotel Ibis Budget Sao Paulo Paraiso",
+          "tipo": "Hotel",
+          "estrellas": 2,
+          "ubicacion": "Paraiso, Sao Paulo",
+          "precio_por_noche": 65,
+          "noches": 7,
+          "precio_total": 455,
+          "descripcion": "El Hotel Ibis Budget Sao Paulo Paraiso ofrece alojamiento sencillo y funcional en una ubicación céntrica. Ideal para viajeros con presupuesto limitado que buscan una estancia práctica y bien comunicada en Sao Paulo.",
+          "servicios": [
+            "WiFi gratuito",
+            "Recepción 24 horas",
+            "Desayuno buffet (de pago)",
+            "Habitaciones para no fumadores",
+            "Aire acondicionado",
+            "Máquinas expendedoras"
+          ],
+          "url_reserva": "https://www.google.com/travel/hotels?q=Hotel+Ibis+Budget+Sao+Paulo+Paraiso+Sao+Paulo%2C+Brasil&checkin=2026-01-10&checkout=2026-01-17&hl=es",
+          "url_maps": "https://www.google.com/maps/search/?api=1&query=Hotel+Ibis+Budget+Sao+Paulo+Paraiso+Sao+Paulo%2C+Brasil"
+        },
+        "itinerario_diario": [
+          {
+            "dia": 1,
+            "fecha": "2026-01-10",
+            "titulo": "Descubriendo Paraíso y Vila Mariana",
+            "actividades": [
+              {
+                "hora": "9:00",
+                "actividad": "Visita al Parque Ibirapuera",
+                "descripcion": "Comienza el día explorando el Parque Ibirapuera, un oasis verde en medio de la ciudad. Puedes caminar, correr, alquilar una bicicleta o simplemente relajarte en el césped.  Considera visitar el MAM (Museo de Arte Moderno) dentro del parque (entrada no gratuita).",
+                "precio_estimado": 0,
+                "duracion": "3 horas",
+                "url_info": "https://www.parqueibirapuera.org/",
+                "url_maps": "https://maps.app.goo.gl/rWf1K4H12mX261xG8",
+                "url_reserva": null
+              },
+              {
+                "hora": "12:30",
+                "actividad": "Almuerzo en restaurante con opciones sin gluten",
+                "descripcion": "Disfruta de un almuerzo en un restaurante cercano al parque que ofrezca opciones sin gluten. Busca opciones en la Vila Mariana o Moema.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+restaurante+con+opciones+sin+gluten+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "14:00",
+                "actividad": "Visita al Museu Afro Brasil",
+                "descripcion": "Sumérgete en la cultura afrobrasileña visitando el Museu Afro Brasil, ubicado dentro del Parque Ibirapuera. Admira su extensa colección de arte y artefactos.",
+                "precio_estimado": 10,
+                "duracion": "2 horas",
+                "url_info": "https://museuafrobrasil.org.br/",
+                "url_maps": "https://maps.app.goo.gl/p71G3k8vK1pYp22H6",
+                "url_reserva": null
+              },
+              {
+                "hora": "16:30",
+                "actividad": "Paseo por la Avenida Paulista",
+                "descripcion": "Toma el metro (Línea 2 - Verde) hasta la Avenida Paulista, el corazón financiero y cultural de São Paulo. Camina por la avenida, observa la arquitectura, disfruta de artistas callejeros y visita tiendas.",
+                "precio_estimado": 0,
+                "duracion": "2.5 horas",
+                "url_info": "https://www.cidadedesaopaulo.com/v2/en/what-to-do/224/avenida-paulista",
+                "url_maps": "https://maps.app.goo.gl/36xJtqV2613c46669",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Opções Sem Glúten (buscar opciones sin gluten cerca de Ibirapuera o Vila Mariana)",
+                "precio_estimado": 25,
+                "descripcion": "Restaurante con opciones variadas sin gluten. Buscar en Google Maps restaurantes en la zona.",
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Op%C3%A7%C3%B5es+Sem+Gl%C3%BAten+%28buscar+opciones+sin+gluten+cerca+de+Ibirapuera+o+Vila+Mariana%29+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "Holy Kitchen Paulista",
+                "precio_estimado": 30,
+                "descripcion": "Restaurante con opciones saludables y opciones veganas y sin gluten. Ubicado en la Avenida Paulista.",
+                "url_maps": "https://maps.app.goo.gl/2Qp9R8bL6vW4qL156",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 65
+          },
+          {
+            "dia": 2,
+            "fecha": "2026-01-11",
+            "titulo": "Arte, Historia y Gastronomía en el Centro",
+            "actividades": [
+              {
+                "hora": "9:00",
+                "actividad": "Visita al Mercado Municipal de São Paulo (Mercadão)",
+                "descripcion": "Comienza el día explorando el Mercado Municipal, un lugar vibrante con una gran variedad de frutas, verduras, carnes, quesos y especias. Prueba el famoso sándwich de mortadela (puede contener gluten, consultar opciones sin gluten).",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.mercadomunicipal.com.br/",
+                "url_maps": "https://maps.app.goo.gl/e17pG68J4i892FzF8",
+                "url_reserva": null
+              },
+              {
+                "hora": "11:30",
+                "actividad": "Visita al Pateo do Collegio",
+                "descripcion": "Explora el Pateo do Collegio, el lugar donde se fundó la ciudad de São Paulo. Conoce la historia de la ciudad y admira la arquitectura jesuita.",
+                "precio_estimado": 6,
+                "duracion": "1.5 horas",
+                "url_info": "https://www.pateodocollegio.com.br/",
+                "url_maps": "https://maps.app.goo.gl/h1K6Rk1yW9F7t5Y47",
+                "url_reserva": null
+              },
+              {
+                "hora": "13:30",
+                "actividad": "Almuerzo en el centro con opciones sin gluten",
+                "descripcion": "Busca opciones de restaurantes en el centro que ofrezcan opciones sin gluten.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+el+centro+con+opciones+sin+gluten+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "15:00",
+                "actividad": "Visita al Theatro Municipal",
+                "descripcion": "Admira la arquitectura del Theatro Municipal, uno de los edificios más emblemáticos de São Paulo. Considera tomar una visita guiada para conocer su historia y belleza interior (consultar disponibilidad y precio).",
+                "precio_estimado": 10,
+                "duracion": "2 horas",
+                "url_info": "https://theatromunicipal.prefeitura.sp.gov.br/",
+                "url_maps": "https://maps.app.goo.gl/B4r1R176mD99P6GHA",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Restaurante con opciones sin gluten en el centro (buscar en Google Maps)",
+                "precio_estimado": 20,
+                "descripcion": "Buscar opciones en Google Maps con filtro 'sin gluten' cerca del Theatro Municipal o Mercado Municipal.",
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Restaurante+con+opciones+sin+gluten+en+el+centro+%28buscar+en+Google+Maps%29+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "Casa do Porco Bar",
+                "precio_estimado": 35,
+                "descripcion": "Famoso restaurante con especialidad en cerdo (consultar opciones sin gluten o alternativas en el menú). Es necesaria reserva con anticipación.",
+                "url_maps": "https://maps.app.goo.gl/rK6hVfQvH9V4v1pP8",
+                "url_reserva": "https://casadoporco.com.br/reserva/"
+              }
+            ],
+            "presupuesto_dia": 71
+          },
+          {
+            "dia": 3,
+            "fecha": "2026-01-12",
+            "titulo": "Descubriendo Paraíso y Vila Mariana",
+            "actividades": [
+              {
+                "hora": "09:00",
+                "actividad": "Parque do Ibirapuera",
+                "descripcion": "Comienza el día con un paseo relajante por el Parque do Ibirapuera, un oasis verde en la ciudad. Disfruta de sus lagos, senderos y arquitectura modernista. Adecuado para personas con limitaciones físicas, ya que hay senderos accesibles.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.parquedoibirapuera.org/",
+                "url_maps": "https://maps.app.goo.gl/XfM3j525p9w9N53u5",
+                "url_reserva": null
+              },
+              {
+                "hora": "11:30",
+                "actividad": "Museo Afro Brasil",
+                "descripcion": "Ubicado dentro del Parque do Ibirapuera, este museo presenta la historia, la memoria y el arte afrobrasileño. Considerar el tiempo para trasladarse desde la entrada del parque.",
+                "precio_estimado": 15,
+                "duracion": "2 horas",
+                "url_info": "http://www.museuafrobrasil.org.br/",
+                "url_maps": "https://maps.app.goo.gl/iUe7Qe23qD3H9i5p7",
+                "url_reserva": null
+              },
+              {
+                "hora": "15:00",
+                "actividad": "Visita al MAM - Museu de Arte Moderna de São Paulo",
+                "descripcion": "Después del almuerzo, dirígete al MAM, que cuenta con una importante colección de arte moderno y contemporáneo brasileño. Está dentro del Parque do Ibirapuera. Accesible para personas con movilidad reducida.",
+                "precio_estimado": 20,
+                "duracion": "2 horas",
+                "url_info": "https://mam.org.br/",
+                "url_maps": "https://maps.app.goo.gl/QJ5v2b3V8H7u8xG76",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Tapioca da Vila",
+                "precio_estimado": 20,
+                "descripcion": "Tapioca rellena con opciones variadas, incluyendo rellenos sin gluten. Alternativa rápida y sabrosa cerca del Parque do Ibirapuera.",
+                "url_maps": "https://maps.app.goo.gl/GvXJ7i8wQ5x6T3dJ9",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "Restaurante Naturalie",
+                "precio_estimado": 30,
+                "descripcion": "Restaurante con opciones saludables y vegetarianas, con un menú apto para celíacos. Ubicado en Vila Mariana.",
+                "url_maps": "https://maps.app.goo.gl/k2d22U7n214x5j5G6",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 65
+          },
+          {
+            "dia": 4,
+            "fecha": "2026-01-13",
+            "titulo": "Avenida Paulista y Alrededores",
+            "actividades": [
+              {
+                "hora": "09:30",
+                "actividad": "MASP - Museu de Arte de São Paulo Assis Chateaubriand",
+                "descripcion": "Visita el MASP, famoso por su arquitectura única y su colección de arte occidental. Consulta la disponibilidad de tours guiados con anticipación. Dispone de rampas y ascensores.",
+                "precio_estimado": 30,
+                "duracion": "3 horas",
+                "url_info": "https://masp.org.br/",
+                "url_maps": "https://maps.app.goo.gl/JzP9Y9j5v44yP9k8A",
+                "url_reserva": null
+              },
+              {
+                "hora": "13:30",
+                "actividad": "Caminar por la Avenida Paulista",
+                "descripcion": "Disfruta de la atmósfera vibrante de la Avenida Paulista, con sus tiendas, cafés y artistas callejeros. La avenida es plana y fácil de recorrer a pie.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.saopaulo.sp.gov.br/conhecasp/atracoes/avenida-paulista/",
+                "url_maps": "https://maps.app.goo.gl/gG2r5Qv7Y3r3V67P9",
+                "url_reserva": null
+              },
+              {
+                "hora": "16:00",
+                "actividad": "Japan House São Paulo",
+                "descripcion": "Explora la cultura japonesa en este centro cultural, que ofrece exposiciones, biblioteca y tienda. Accesible en silla de ruedas.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.japanhouse.jp/saopaulo",
+                "url_maps": "https://maps.app.goo.gl/U961zH9gNq96U8Jc9",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Opções Veganas",
+                "precio_estimado": 25,
+                "descripcion": "Restaurante vegano con opciones sin gluten disponibles. Ubicado cerca de Avenida Paulista.",
+                "url_maps": "https://maps.app.goo.gl/55W2iBfJvYqG4X54A",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "La Peruana",
+                "precio_estimado": 35,
+                "descripcion": "Restaurante de comida peruana con opciones sin gluten. Preguntar por las opciones del menú. Ubicado en Jardins, cerca de Avenida Paulista.",
+                "url_maps": "https://maps.app.goo.gl/Rj6525y7e39Fm24T9",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 90
+          },
+          {
+            "dia": 5,
+            "fecha": "2026-01-14",
+            "titulo": "Explorando Paraíso y Vila Mariana",
+            "actividades": [
+              {
+                "hora": "9:00",
+                "actividad": "Visita al Parque Ibirapuera",
+                "descripcion": "Comienza el día explorando el Parque Ibirapuera, un oasis verde en medio de la ciudad. Puedes caminar, correr, alquilar una bicicleta o simplemente relajarte y disfrutar del paisaje. Considera visitar el Museo Afro Brasil dentro del parque (entrada no gratuita).",
+                "precio_estimado": 15,
+                "duracion": "3 horas",
+                "url_info": "https://www.parquedoibirapuera.org/",
+                "url_maps": "https://maps.app.goo.gl/64zDqN2r36JvH64v9",
+                "url_reserva": null
+              },
+              {
+                "hora": "12:00",
+                "actividad": "Almuerzo en Vila Mariana (opciones sin gluten)",
+                "descripcion": "Dirígete a Vila Mariana, un barrio cercano, para almorzar. Busca restaurantes que ofrezcan opciones sin gluten.",
+                "precio_estimado": 0,
+                "duracion": "30 minutos (traslado)",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+Vila+Mariana+%28opciones+sin+gluten%29+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "14:00",
+                "actividad": "Museo de Arte Contemporáneo (MAC) - USP",
+                "descripcion": "Después del almuerzo, visita el Museo de Arte Contemporáneo (MAC) de la USP, ubicado cerca del Parque Ibirapuera.  Ofrece una colección diversa de arte moderno y contemporáneo.",
+                "precio_estimado": 20,
+                "duracion": "2 horas",
+                "url_info": "https://mac.usp.br/",
+                "url_maps": "https://maps.app.goo.gl/XpCgK2wNnJdFq6w39",
+                "url_reserva": null
+              },
+              {
+                "hora": "16:30",
+                "actividad": "Paseo por la Avenida Paulista",
+                "descripcion": "Toma el metro hasta la Avenida Paulista, el corazón financiero y cultural de São Paulo. Camina por la avenida, admira los edificios, visita el MASP (si el tiempo lo permite, considera una visita más extensa otro día), y disfruta del ambiente vibrante.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.avenidapaulista.com.br/",
+                "url_maps": "https://maps.app.goo.gl/RzW6t46q75Nf9t428",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo sin gluten",
+                "restaurante": "Opções Sem Glúten (Vila Mariana)",
+                "precio_estimado": 25,
+                "descripcion": "Restaurante especializado en platos sin gluten, incluyendo pastas, panes y postres.  Verifica opciones veganas si es necesario.",
+                "url_maps": "https://maps.app.goo.gl/29vQ1M3m5G1Y4mQ68",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena Brasileña",
+                "restaurante": "Mocotó Bar e Café",
+                "precio_estimado": 30,
+                "descripcion": "Prueba la cocina brasileña moderna en un ambiente relajado. Verifica opciones sin gluten disponibles. Podría requerir reserva.",
+                "url_maps": "https://maps.app.goo.gl/nN5N8LqHk1kLg3wN7",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 90
+          },
+          {
+            "dia": 6,
+            "fecha": "2026-01-15",
+            "titulo": "Cultura y Gastronomía en el Centro Histórico",
+            "actividades": [
+              {
+                "hora": "9:00",
+                "actividad": "Monasterio de São Bento",
+                "descripcion": "Visita el Monasterio de São Bento, un importante monumento histórico y arquitectónico. Asiste a una misa con canto gregoriano si es posible.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.mosteiro.org.br/",
+                "url_maps": "https://maps.app.goo.gl/U4v9Ww3J9c7z3w6p8",
+                "url_reserva": null
+              },
+              {
+                "hora": "11:30",
+                "actividad": "Mercado Municipal de São Paulo",
+                "descripcion": "Explora el Mercado Municipal (Mercadão), un mercado vibrante con una gran variedad de frutas, verduras, quesos, especias y otros productos. Prueba el famoso sándwich de mortadela.",
+                "precio_estimado": 10,
+                "duracion": "2 horas",
+                "url_info": "https://www.mercadomunicipal.com.br/",
+                "url_maps": "https://maps.app.goo.gl/L32t1R3c7Q89N7Vb6",
+                "url_reserva": null
+              },
+              {
+                "hora": "14:00",
+                "actividad": "Almuerzo en el Mercado Municipal (opciones sin gluten)",
+                "descripcion": "Encuentra opciones de almuerzo sin gluten dentro del Mercado Municipal. Algunos puestos ofrecen opciones adaptadas.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+el+Mercado+Municipal+%28opciones+sin+gluten%29+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "16:00",
+                "actividad": "Catedral da Sé",
+                "descripcion": "Visita la Catedral da Sé, la principal iglesia de São Paulo, con su impresionante arquitectura neogótica.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": "http://catedraldase.org.br/",
+                "url_maps": "https://maps.app.goo.gl/fE7U4u8b7vFk3iU59",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo sin gluten en el Mercadão",
+                "restaurante": "Buscar opciones sin gluten dentro del Mercado Municipal",
+                "precio_estimado": 20,
+                "descripcion": "Investigar puestos en el Mercado Municipal que ofrezcan opciones sin gluten, como ensaladas, frutas, o platos preparados con ingredientes frescos. Preguntar sobre la preparación para evitar la contaminación cruzada.",
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Buscar+opciones+sin+gluten+dentro+del+Mercado+Municipal+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena Italiana (opciones sin gluten)",
+                "restaurante": "Nino Cucina & Vino",
+                "precio_estimado": 35,
+                "descripcion": "Restaurante italiano con opciones sin gluten, como pastas y risottos.  Verifica la disponibilidad y opciones al reservar.",
+                "url_maps": "https://maps.app.goo.gl/z39qf4YQ7Yv2N7E8A",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 65
+          },
+          {
+            "dia": 7,
+            "fecha": "2026-01-16",
+            "titulo": "Explorando Paraíso y Vila Mariana",
+            "actividades": [
+              {
+                "hora": "09:00",
+                "actividad": "Visita al Parque Ibirapuera",
+                "descripcion": "Disfruta de un paseo matutino por el Parque Ibirapuera, el parque más grande de São Paulo. Puedes caminar, correr, visitar el Museo de Arte Moderno (MAM) (entrada no incluida) o simplemente relajarte en el césped.",
+                "precio_estimado": 0,
+                "duracion": "3 horas",
+                "url_info": "https://www.parquedoibirapuera.org/",
+                "url_maps": "https://maps.app.goo.gl/4N9zW6C332N9xW427",
+                "url_reserva": null
+              },
+              {
+                "hora": "12:00",
+                "actividad": "Almuerzo en un restaurante sin gluten en Vila Mariana",
+                "descripcion": "Disfruta de un delicioso almuerzo en un restaurante que ofrece opciones sin gluten en el barrio de Vila Mariana. Transportarse desde el Parque Ibirapuera hasta Vila Mariana es muy fácil.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+un+restaurante+sin+gluten+en+Vila+Mariana+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "13:30",
+                "actividad": "Visita al Museu Afro Brasil",
+                "descripcion": "Sumérgete en la historia y la cultura afrobrasileña en este museo ubicado dentro del Parque Ibirapuera. Explora sus extensas colecciones de arte, artefactos y documentos.",
+                "precio_estimado": 12,
+                "duracion": "2.5 horas",
+                "url_info": "https://www.museuafrobrasil.org.br/",
+                "url_maps": "https://maps.app.goo.gl/vF2z1Y48tq6Qh9uK7",
+                "url_reserva": null
+              },
+              {
+                "hora": "16:00",
+                "actividad": "Paseo por la Avenida Paulista",
+                "descripcion": "Camina por la emblemática Avenida Paulista, un importante centro financiero y cultural de São Paulo. Observa la arquitectura, visita tiendas y disfruta del ambiente vibrante.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": "https://www.cidadedesaopaulo.com/v2/en/what-to-do/243/avenida-paulista",
+                "url_maps": "https://maps.app.goo.gl/y96f226Gk5Y3P9s67",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Padaria Santa Marcelina",
+                "precio_estimado": 25,
+                "descripcion": "Panadería y restaurante con opciones sin gluten, incluyendo panes, pasteles y platos calientes. Comida brasileña.",
+                "url_maps": "https://maps.app.goo.gl/D9FqF6i1fUu5L37j9",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "Restaurante La Gloria",
+                "precio_estimado": 30,
+                "descripcion": "Especializado en comida italiana sin gluten. Ofrece pastas, pizzas y otros platos típicos adaptados para celíacos.",
+                "url_maps": "https://maps.app.goo.gl/XnJ3V6wQW22R27rY8",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 67
+          },
+          {
+            "dia": 8,
+            "fecha": "2026-01-17",
+            "titulo": "Cultura y Gastronomía en el Centro Histórico",
+            "actividades": [
+              {
+                "hora": "09:30",
+                "actividad": "Visita al Mercado Municipal de São Paulo (Mercadão)",
+                "descripcion": "Explora el famoso Mercado Municipal, un paraíso gastronómico. Prueba frutas exóticas, sándwiches gigantes de mortadela y otras delicias locales. Observa la arquitectura del edificio.",
+                "precio_estimado": 0,
+                "duracion": "2.5 horas",
+                "url_info": "https://www.mercadomunicipal.com.br/",
+                "url_maps": "https://maps.app.goo.gl/kPcx9c2j9nUaW9P77",
+                "url_reserva": null
+              },
+              {
+                "hora": "12:00",
+                "actividad": "Almuerzo en restaurante con opciones sin gluten en el centro",
+                "descripcion": "Un rico almuerzo en un restaurante que ofrezca opciones para celíacos.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": null,
+                "url_maps": "https://www.google.com/maps/search/?api=1&query=Almuerzo+en+restaurante+con+opciones+sin+gluten+en+el+centro+Sao+Paulo%2C+Brasil",
+                "url_reserva": null
+              },
+              {
+                "hora": "13:30",
+                "actividad": "Visita al Pateo do Collegio",
+                "descripcion": "Conoce el lugar donde se fundó la ciudad de São Paulo en 1554. Explora la iglesia y el museo para aprender sobre la historia de la ciudad.",
+                "precio_estimado": 6,
+                "duracion": "2 horas",
+                "url_info": "http://www.pateodocollegio.com.br/",
+                "url_maps": "https://maps.app.goo.gl/j5wN3uY1z5eK6K347",
+                "url_reserva": null
+              },
+              {
+                "hora": "15:30",
+                "actividad": "Visita a la Catedral da Sé",
+                "descripcion": "Admira la imponente Catedral da Sé, un importante hito arquitectónico en el centro de São Paulo. Explora su interior y aprende sobre su historia.",
+                "precio_estimado": 0,
+                "duracion": "1.5 horas",
+                "url_info": "https://catedraldase.org.br/",
+                "url_maps": "https://maps.app.goo.gl/Y696sE7hV52tQdJ98",
+                "url_reserva": null
+              },
+              {
+                "hora": "17:00",
+                "actividad": "Tiempo libre para compras en la Rua 25 de Março (opcional)",
+                "descripcion": "Si te gusta ir de compras, la Rua 25 de Março es una calle comercial muy popular con una gran variedad de productos a precios asequibles.",
+                "precio_estimado": 0,
+                "duracion": "2 horas",
+                "url_info": null,
+                "url_maps": "https://maps.app.goo.gl/X9z9qFq9i2r77VpW7",
+                "url_reserva": null
+              }
+            ],
+            "comidas_recomendadas": [
+              {
+                "tipo": "Almuerzo",
+                "restaurante": "Temakeria e Cia - Shopping Metrô Santa Cruz",
+                "precio_estimado": 28,
+                "descripcion": "Restaurante Japonés con opciones sin gluten. Tiene Temakis, makis y otras delicias de la comida asiática.",
+                "url_maps": "https://maps.app.goo.gl/VvL9h7h3M9J3sQkQ9",
+                "url_reserva": null
+              },
+              {
+                "tipo": "Cena",
+                "restaurante": "Nona Emilia",
+                "precio_estimado": 32,
+                "descripcion": "Restaurante Italiano con opciones sin gluten en las pastas, pizzas y postres. ",
+                "url_maps": "https://maps.app.goo.gl/W798vJ5J6L2c4N7h8",
+                "url_reserva": null
+              }
+            ],
+            "presupuesto_dia": 66
+          }
+        ],
+        "recomendaciones": {
+          "que_llevar": [
+            "Ropa ligera y cómoda, especialmente de algodón o lino. Enero en São Paulo es cálido y húmedo.",
+            "Protector solar, sombrero y gafas de sol para protegerte del sol.",
+            "Repelente de mosquitos, especialmente si planeas visitar parques o áreas verdes.",
+            "Un paraguas o impermeable ligero, ya que las lluvias de verano son comunes.",
+            "Adaptador de corriente tipo N (si tus dispositivos usan enchufes diferentes).",
+            "Calzado cómodo para caminar, ya que São Paulo es una ciudad extensa."
+          ],
+          "clima": "En enero, São Paulo experimenta un clima cálido y húmedo con temperaturas que oscilan entre los 20°C y los 30°C. Hay una alta probabilidad de lluvia, especialmente por la tarde.",
+          "moneda_local": "La moneda local es el Real Brasileño (BRL). Aunque selecciones USD, necesitarás Reales para la mayoría de las transacciones.  Puedes cambiar dinero en el aeropuerto, bancos o casas de cambio, pero compara las tasas.  Muchos lugares aceptan tarjetas de crédito, pero tener efectivo es útil para pequeños gastos y mercados.",
+          "idioma": "El idioma oficial es el portugués. Aunque algunas personas en áreas turísticas hablen inglés o español, aprender algunas frases básicas en portugués será muy útil y apreciado.",
+          "consejos_importantes": [
+            "Ten cuidado con tus pertenencias, especialmente en áreas concurridas.  Evita exhibir objetos de valor.",
+            "Utiliza aplicaciones de transporte como Uber o 99 para moverte por la ciudad de forma segura y eficiente.",
+            "Prueba la gastronomía local: el pão de queijo, la feijoada y el brigadeiro son imperdibles.",
+            "Sé consciente del tráfico.  Planifica tus traslados con suficiente tiempo, especialmente en horas pico.",
+            "Negocia el precio antes de tomar un taxi en la calle, ya que algunos taxistas pueden cobrar tarifas elevadas a los turistas.",
+            "Bebe agua embotellada.  Aunque el agua del grifo es potable, no es recomendable beberla.",
+            "Aprende algunas frases básicas en portugués para comunicarte mejor."
+          ],
+          "apps_utiles": [
+            "Google Maps",
+            "Uber",
+            "Booking",
+            "99 (alternativa a Uber)",
+            "iFood (para pedir comida a domicilio)"
+          ]
+        },
+        "presupuesto_detallado": {
+          "vuelos_total": 435,
+          "alojamiento_estimado": 455,
+          "actividades_total": 154,
+          "comidas_total": 445,
+          "transporte_local": 160,
+          "total_por_persona": 1649,
+          "total_general": 1649
+        }
+      }
+    }
+  }
+]

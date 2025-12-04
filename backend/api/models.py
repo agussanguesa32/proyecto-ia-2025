@@ -18,6 +18,11 @@ class ItineraryRequest(BaseModel):
         description="Budget level for the trip"
     )
     currency: Literal["USD", "ARS"] = Field(default="USD", description="Currency for prices")
+    preferencias: Optional[str] = Field(
+        None,
+        description="Optional user preferences (e.g., 'vegetarian food', 'cultural activities', 'no long walks')",
+        max_length=500
+    )
 
 
 class VueloInfo(BaseModel):
@@ -138,3 +143,62 @@ class ErrorResponse(BaseModel):
     success: bool = False
     message: str
     error: Optional[str] = None
+
+
+# ==================== Saved Itineraries Models ====================
+
+class SaveItineraryRequest(BaseModel):
+    """Request model for saving an itinerary."""
+    itinerary_data: dict = Field(..., description="The complete itinerary response to save")
+    title: Optional[str] = Field(None, description="Optional custom title for the itinerary")
+
+
+class ItineraryPreview(BaseModel):
+    """Preview metadata for a saved itinerary."""
+    destino: Optional[str] = None
+    fecha_ida: Optional[str] = None
+    fecha_vuelta: Optional[str] = None
+    num_personas: Optional[int] = None
+    budget_level: Optional[str] = None
+    presupuesto_total: Optional[float] = None
+
+
+class SavedItineraryMetadata(BaseModel):
+    """Metadata of a saved itinerary (without full data)."""
+    id: str
+    title: str
+    saved_at: str
+    preview: ItineraryPreview
+
+
+class SavedItineraryFull(BaseModel):
+    """Full saved itinerary with data."""
+    id: str
+    title: str
+    saved_at: str
+    data: dict
+
+
+class SaveItineraryResponse(BaseModel):
+    """Response after saving an itinerary."""
+    success: bool = True
+    message: str
+    itinerary: SavedItineraryMetadata
+
+
+class ListItinerariesResponse(BaseModel):
+    """Response with list of saved itineraries."""
+    success: bool = True
+    count: int
+    itineraries: List[SavedItineraryMetadata]
+
+
+class DeleteItineraryResponse(BaseModel):
+    """Response after deleting an itinerary."""
+    success: bool = True
+    message: str
+
+
+class UpdateTitleRequest(BaseModel):
+    """Request to update itinerary title."""
+    title: str = Field(..., min_length=1, max_length=200)

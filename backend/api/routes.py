@@ -8,11 +8,20 @@ from api.models import (
     ErrorResponse,
     VuelosData,
     VueloInfo,
-    ItinerarioData
+    ItinerarioData,
+    SaveItineraryRequest,
+    SaveItineraryResponse,
+    ListItinerariesResponse,
+    DeleteItineraryResponse,
+    UpdateTitleRequest,
+    SavedItineraryMetadata,
+    SavedItineraryFull,
+    ItineraryPreview
 )
 from services.gemini_service import GeminiService
 from services.flight_service import FlightService
 from services.progress_service import progress_service
+from services.storage_service import storage_service
 from config.settings import settings
 import traceback
 
@@ -58,7 +67,8 @@ async def generate_itinerary(request: ItineraryRequest):
             vuelos_data,
             request.budget_level,
             None,
-            request.currency
+            request.currency,
+            request.preferencias
         )
 
         # Convert to Pydantic models
@@ -145,7 +155,8 @@ async def generate_itinerary_async(request: ItineraryRequest, background_tasks: 
                     vuelos_data,
                     request.budget_level,
                     progress_cb=cb,
-                    currency=request.currency
+                    currency=request.currency,
+                    preferencias=request.preferencias
                 )
 
                 # Convertir a modelos Pydantic
@@ -218,3 +229,167 @@ async def get_result(job_id: str):
             "error": job["error"],
         }
     return job["result"]
+
+
+# ==================== Saved Itineraries Endpoints ====================
+
+@router.post("/itineraries/save", response_model=SaveItineraryResponse)
+async def save_itinerary(request: SaveItineraryRequest):
+    """
+    Save an itinerary to the storage.
+
+    Args:
+        request: SaveItineraryRequest with itinerary data and optional title
+
+    Returns:
+        SaveItineraryResponse with saved itinerary metadata
+    """
+    try:
+        saved = storage_service.save_itinerary(
+            itinerary_data=request.itinerary_data,
+            title=request.title
+        )
+
+        # Convert to response model
+        metadata = SavedItineraryMetadata(
+            id=saved["id"],
+            title=saved["title"],
+            saved_at=saved["saved_at"],
+            preview=ItineraryPreview(**saved["data"].get("data", {}))
+        )
+
+        return SaveItineraryResponse(
+            success=True,
+            message="Itinerario guardado exitosamente",
+            itinerary=metadata
+        )
+    except Exception as e:
+        error_detail = str(e)
+        if settings.DEBUG:
+            error_detail += f"\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)
+
+
+@router.get("/itineraries", response_model=ListItinerariesResponse)
+async def list_itineraries(limit: int = None):
+    """
+    Get all saved itineraries (metadata only).
+
+    Args:
+        limit: Optional limit of results
+
+    Returns:
+        ListItinerariesResponse with list of saved itineraries
+    """
+    try:
+        itineraries_data = storage_service.get_all_itineraries(limit=limit)
+
+        # Convert to response models
+        itineraries = [
+            SavedItineraryMetadata(
+                id=itin["id"],
+                title=itin["title"],
+                saved_at=itin["saved_at"],
+                preview=ItineraryPreview(**itin["preview"])
+            )
+            for itin in itineraries_data
+        ]
+
+        return ListItinerariesResponse(
+            success=True,
+            count=len(itineraries),
+            itineraries=itineraries
+        )
+    except Exception as e:
+        error_detail = str(e)
+        if settings.DEBUG:
+            error_detail += f"\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)
+
+
+@router.get("/itineraries/{itinerary_id}", response_model=SavedItineraryFull)
+async def get_itinerary(itinerary_id: str):
+    """
+    Get a specific saved itinerary by ID (full data).
+
+    Args:
+        itinerary_id: The itinerary ID
+
+    Returns:
+        Full saved itinerary data
+    """
+    try:
+        itinerary = storage_service.get_itinerary_by_id(itinerary_id)
+
+        if not itinerary:
+            raise HTTPException(status_code=404, detail="Itinerario no encontrado")
+
+        return SavedItineraryFull(**itinerary)
+    except HTTPException:
+        raise
+    except Exception as e:
+        error_detail = str(e)
+        if settings.DEBUG:
+            error_detail += f"\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)
+
+
+@router.delete("/itineraries/{itinerary_id}", response_model=DeleteItineraryResponse)
+async def delete_itinerary(itinerary_id: str):
+    """
+    Delete a saved itinerary by ID.
+
+    Args:
+        itinerary_id: The itinerary ID to delete
+
+    Returns:
+        DeleteItineraryResponse with success status
+    """
+    try:
+        deleted = storage_service.delete_itinerary(itinerary_id)
+
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Itinerario no encontrado")
+
+        return DeleteItineraryResponse(
+            success=True,
+            message="Itinerario eliminado exitosamente"
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        error_detail = str(e)
+        if settings.DEBUG:
+            error_detail += f"\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)
+
+
+@router.patch("/itineraries/{itinerary_id}/title")
+async def update_itinerary_title(itinerary_id: str, request: UpdateTitleRequest):
+    """
+    Update the title of a saved itinerary.
+
+    Args:
+        itinerary_id: The itinerary ID
+        request: UpdateTitleRequest with new title
+
+    Returns:
+        Success response
+    """
+    try:
+        updated = storage_service.update_title(itinerary_id, request.title)
+
+        if not updated:
+            raise HTTPException(status_code=404, detail="Itinerario no encontrado")
+
+        return {
+            "success": True,
+            "message": "Título actualizado exitosamente"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        error_detail = str(e)
+        if settings.DEBUG:
+            error_detail += f"\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)

@@ -27,6 +27,7 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
     num_personas: 1,
     budget_level: "intermedio",
     currency: 'USD',
+    preferencias: "",
   });
 
   const [fechaIdaDate, setFechaIdaDate] = useState<Date>();
@@ -340,6 +341,26 @@ export function ItineraryForm({ onSubmit, isLoading }: ItineraryFormProps) {
                 ARS
               </button>
             </div>
+          </div>
+
+          {/* Preferencias */}
+          <div className="space-y-2">
+            <Label htmlFor="preferencias" className="text-base font-semibold">
+              Preferencias (Opcional)
+            </Label>
+            <textarea
+              id="preferencias"
+              placeholder="Ej: Comida vegetariana, actividades culturales, sin caminatas largas..."
+              value={formData.preferencias}
+              onChange={(e) => handleChange("preferencias", e.target.value)}
+              disabled={isLoading}
+              rows={3}
+              className="w-full px-3 py-2 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 bg-background"
+              maxLength={500}
+            />
+            <p className="text-xs text-muted-foreground">
+              Describe requisitos especiales o preferencias para tu viaje
+            </p>
           </div>
 
           {/* Submit Button */}

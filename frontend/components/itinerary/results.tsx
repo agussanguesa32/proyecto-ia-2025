@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -27,8 +28,15 @@ import {
   Star,
   Wifi,
   Coffee,
+  Save,
+  Check,
 } from "lucide-react";
 import type { ItineraryResponse } from "@/lib/api/types";
+import { saveItinerary } from "@/lib/api/client";
+import { PackingChecklist } from "./packing-checklist";
+import { pdf } from "@react-pdf/renderer";
+import { ItineraryPDFDocument } from "./pdf-document";
+import { Download } from "lucide-react";
 
 interface ResultsProps {
   data: ItineraryResponse;
@@ -54,10 +62,64 @@ function ExternalLinkButton({ href, children, icon = true }: { href?: string | n
 
 export function Results({ data, onNewSearch }: ResultsProps) {
   const { vuelos, itinerario } = data;
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
 
   if (!vuelos || !itinerario) {
     return null;
   }
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      await saveItinerary(data);
+      setIsSaved(true);
+      // Reset saved state after 3 seconds
+      setTimeout(() => setIsSaved(false), 3000);
+    } catch (error) {
+      console.error('Error saving itinerary:', error);
+      setSaveError('Error al guardar el itinerario');
+      setTimeout(() => setSaveError(null), 3000);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    try {
+      setIsDownloadingPDF(true);
+
+      // Generate PDF document
+      const blob = await pdf(<ItineraryPDFDocument data={data} />).toBlob();
+
+      // Create download link
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+
+      // Generate filename
+      const destino = data.data?.destino?.replace(/[^a-z0-9]/gi, '-').toLowerCase() || 'itinerario';
+      const fecha = data.data?.fecha_ida?.replace(/\//g, '-') || '';
+      link.download = `itinerario-${destino}-${fecha}.pdf`;
+
+      // Trigger download
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Error al generar el PDF. Por favor intenta nuevamente.');
+    } finally {
+      setIsDownloadingPDF(false);
+    }
+  };
 
   const { resumen, alojamiento, itinerario_diario, recomendaciones, presupuesto_detallado } = itinerario;
   const currency = data.data?.currency === 'ARS' ? 'ARS' : 'USD';
@@ -80,6 +142,9 @@ export function Results({ data, onNewSearch }: ResultsProps) {
     return "—";
   };
 
+  // Generate unique ID for this itinerary for localStorage
+  const itineraryId = `${data.data?.destino?.replace(/\s+/g, '-')}-${data.data?.fecha_ida}`;
+
   return (
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
       {/* Header */}
@@ -100,12 +165,61 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           <p className="text-sm text-muted-foreground">
             {fmt(presupuesto_detallado.total_por_persona)} por persona
           </p>
-          <button
-            onClick={onNewSearch}
-            className="mt-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"
-          >
-            Nueva búsqueda
-          </button>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <button
+              onClick={handleDownloadPDF}
+              disabled={isDownloadingPDF}
+              className="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-md transition-colors flex items-center gap-2 disabled:opacity-70"
+            >
+              {isDownloadingPDF ? (
+                <>
+                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Generando PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  Descargar PDF
+                </>
+              )}
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving || isSaved}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${
+                isSaved
+                  ? 'bg-green-600 text-white'
+                  : saveError
+                  ? 'bg-red-600 text-white'
+                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+              } disabled:opacity-70`}
+            >
+              {isSaving ? (
+                <>
+                  <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  Guardando...
+                </>
+              ) : isSaved ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Guardado
+                </>
+              ) : saveError ? (
+                <>Error</>
+              ) : (
+                <>
+                  <Save className="h-4 w-4" />
+                  Guardar
+                </>
+              )}
+            </button>
+            <button
+              onClick={onNewSearch}
+              className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"
+            >
+              Nueva búsqueda
+            </button>
+          </div>
         </div>
       </div>
 
@@ -498,24 +612,10 @@ export function Results({ data, onNewSearch }: ResultsProps) {
           Recomendaciones
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-2">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Luggage className="h-5 w-5" />
-                Qué Llevar
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {recomendaciones.que_llevar.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="text-primary mt-1">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <PackingChecklist
+            items={recomendaciones.que_llevar}
+            itineraryId={itineraryId}
+          />
 
           <Card className="border-2">
             <CardHeader>

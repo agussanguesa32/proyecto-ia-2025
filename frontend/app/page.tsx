@@ -4,10 +4,12 @@ import { useState } from "react";
 import { ItineraryForm } from "@/components/itinerary/form";
 import { LoadingState } from "@/components/itinerary/loading";
 import { Results } from "@/components/itinerary/results";
+import { SavedList } from "@/components/itinerary/saved-list";
 import { generateItinerary, ApiError, startItineraryJob } from "@/lib/api/client";
 import type { ItineraryRequest, ItineraryResponse } from "@/lib/api/types";
+import { BookmarkIcon } from "lucide-react";
 
-type AppState = "form" | "loading" | "results" | "error";
+type AppState = "form" | "loading" | "results" | "error" | "saved";
 
 export default function Home() {
   const [state, setState] = useState<AppState>("form");
@@ -47,6 +49,19 @@ export default function Home() {
     setJobId(null);
   };
 
+  const handleViewSaved = () => {
+    setState("saved");
+  };
+
+  const handleSelectSavedItinerary = (itinerary: ItineraryResponse) => {
+    setResult(itinerary);
+    setState("results");
+  };
+
+  const handleBackToForm = () => {
+    setState("form");
+  };
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <div className="container mx-auto px-4 py-8 md:py-16">
@@ -59,6 +74,15 @@ export default function Home() {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Planifica tu próximo viaje con inteligencia artificial. Obtén vuelos, itinerarios detallados y recomendaciones personalizadas al instante.
             </p>
+            {state === "form" && (
+              <button
+                onClick={handleViewSaved}
+                className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md transition-colors"
+              >
+                <BookmarkIcon className="h-4 w-4" />
+                Ver Itinerarios Guardados
+              </button>
+            )}
           </div>
         )}
 
@@ -121,6 +145,16 @@ export default function Home() {
                 Intentar Nuevamente
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Saved Itineraries State */}
+        {state === "saved" && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <SavedList
+              onSelectItinerary={handleSelectSavedItinerary}
+              onBack={handleBackToForm}
+            />
           </div>
         )}
 
